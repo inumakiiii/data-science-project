@@ -69,4 +69,4 @@ No passwords, API keys, personal records, or restricted datasets are included.
 
 ## Course archive
 
-The [`coursework/`](coursework/) directory contains the supplied CISC7204 suggested exercises, EDA notebooks, Assignment 01 and Assignment 02 materials, and the team final-project archive. Its [catalog](coursework/README.md) explains the layout and the files intentionally excluded from the public copy.
+The [`CISC7204-coursework/`](CISC7204-coursework/) directory contains the supplied CISC7204 suggested exercises, EDA notebooks, Assignment 01 and Assignment 02 materials, and the team final-project archive. Its [catalog](CISC7204-coursework/README.md) explains the layout and the files intentionally excluded from the public copy.
