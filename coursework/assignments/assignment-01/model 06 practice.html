@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>CISC3015 Module 06 实践项目：保险费用分析 · 代码逐行解析</title>
+<style>
+  body { font-family: "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+         max-width: 950px; margin: 40px auto; padding: 0 30px;
+         line-height: 1.75; color: #222; font-size: 15px; }
+  h1 { border-bottom: 3px solid #2c3e50; padding-bottom: 10px; color: #2c3e50; }
+  h2 { border-left: 6px solid #3498db; padding-left: 12px; margin-top: 48px;
+       color: #2c3e50; background: #f4f9fd; padding-top: 6px; padding-bottom: 6px;}
+  h3 { color: #2980b9; margin-top: 32px; }
+  h4 { color: #16a085; margin-bottom: 6px; }
+  code { background: #f0f0f0; padding: 2px 6px; border-radius: 4px;
+         font-family: Consolas, Monaco, monospace; font-size: 13.5px; color: #c0392b; }
+  pre { background: #282c34; color: #abb2bf; padding: 14px 18px;
+        border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+  pre code { background: none; color: inherit; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 14px;}
+  th, td { border: 1px solid #ccc; padding: 8px 10px; text-align: left; }
+  th { background: #2c3e50; color: #fff; }
+  tr:nth-child(even) { background: #f7f7f7; }
+  .note { background: #fffbe6; border-left: 5px solid #f1c40f;
+          padding: 10px 16px; margin: 16px 0; border-radius: 4px; }
+  .warn { background: #fdecea; border-left: 5px solid #e74c3c;
+          padding: 10px 16px; margin: 16px 0; border-radius: 4px; }
+  .formula { background: #eef7ff; border: 1px dashed #3498db;
+             padding: 12px 18px; margin: 14px 0; border-radius: 6px;
+             font-family: "Cambria Math", Georgia, serif; font-size: 16px; }
+  .task { background: #e8f8e8; border-left: 5px solid #27ae60;
+          padding: 10px 16px; margin: 16px 0; border-radius: 4px; }
+  @media print {
+    body { margin: 0; padding: 0 12mm; font-size: 12px; }
+    h2 { page-break-after: avoid; }
+    pre, table, .note, .warn, .formula { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<h1>CISC3015 Assgn01 · Module 06 · Practice Project<br>保险费用分析 · 代码逐行解析文档</h1>
+
+<p><strong>文件：</strong>MC648937 ZHOU ZIROU · <strong>主题：</strong>Insurance Cost Analysis（保险费用分析）</p>
+
+<hr>
+
+<h2>0. 整体概览：这个 Notebook 在干什么？</h2>
+
+<p>本项目使用一份医疗保险数据集，包含年龄、性别、BMI、子女数、是否吸烟、地区、年度保费等字段。目标是通过<strong>数据清洗 → 探索性数据分析（EDA）→ 回归建模 → 模型优化</strong>的完整流程，预测 <code>charges</code>（保险费用）。</p>
+
+<table>
+<tr><th>任务</th><th>主题</th><th>关键技术</th></tr>
+<tr><td>Task 1</td><td>导入数据并修正表头</td><td><code>pd.read_csv(header=None)</code>、手动设置列名</td></tr>
+<tr><td>Task 2</td><td>数据清洗（缺失值、类型、舍入）</td><td><code>df.replace</code>、<code>df.info()</code>、<code>astype</code>、<code>np.round</code></td></tr>
+<tr><td>Task 3</td><td>探索性数据分析（EDA）</td><td><code>sns.regplot</code>、<code>sns.boxplot</code>、<code>df.corr()</code></td></tr>
+<tr><td>Task 4</td><td>模型开发：单变量 → 多变量 → Pipeline</td><td><code>LinearRegression</code>、<code>Pipeline</code>、<code>PolynomialFeatures</code></td></tr>
+<tr><td>Task 5</td><td>模型优化：Ridge 回归</td><td><code>Ridge(alpha=0.1)</code>、多项式特征 + Ridge</td></tr>
+</table>
+
+<p><strong>核心结论：</strong>吸烟（smoker）与保险费用高度相关（相关系数 0.789）；仅用 smoker 单变量 R² 已达 0.622；加入全部特征后 R² 提升到 0.750；使用 Pipeline 加上多项式特征后 R² 达到 0.845；最后用 Ridge 回归在测试集上验证，R² 为 0.784。</p>
+
+<hr>
+
+<h2>1. 环境准备与库导入</h2>
+
+<h3>Cell 1–2（Markdown）</h3>
+<p>标题「Practice Project: Insurance Cost Analysis」、预计耗时 75 分钟、数据字段说明表（age、gender、bmi、no_of_children、smoker、region、charges），以及学习目标。</p>
+
+<h3>Cell 3–5（Markdown）：Setup 与安装说明</h3>
+<p>列出需要的库：pandas、numpy、sklearn、seaborn、matplotlib。并说明 seaborn 需要额外安装。</p>
+
+<h3>Cell 6（Code）：安装 seaborn</h3>
+<pre><code>%pip install seaborn</code></pre>
+
+<h4>逐行解释</h4>
+<ul>
+  <li><code>%pip</code> —— IPython/Jupyter 的魔法命令，等价于在当前 kernel 的解释器中运行 <code>pip install</code>，确保安装到当前 Python 环境。</li>
+  <li>输出中显示 <code>Requirement already satisfied</code>，说明本机已安装 seaborn 及其依赖。</li>
+</ul>
+
+<h3>Cell 7–8（Code）：导入所有库</h3>
+<pre><code>import pandas as pd
+import matplotlib.pyplot as plt
+import numpy as np
+import seaborn as sns
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler, PolynomialFeatures
+from sklearn.linear_model import LinearRegression, Ridge
+from sklearn.metrics import mean_squared_error, r2_score
+from sklearn.model_selection import cross_val_score, train_test_split</code></pre>
+
+<h4>逐行解释</h4>
+<table>
+<tr><th>代码</th><th>作用与概念</th></tr>
+<tr><td><code>import pandas as pd</code></td><td>Pandas：DataFrame / Series，用于数据清洗、筛选、分组、统计。</td></tr>
+<tr><td><code>import matplotlib.pyplot as plt</code></td><td>Matplotlib：底层绘图库，负责画布、坐标轴、标题、图例。</td></tr>
+<tr><td><code>import numpy as np</code></td><td>NumPy：数组运算，本实验用到 <code>np.nan</code>、<code>np.round</code>。</td></tr>
+<tr><td><code>import seaborn as sns</code></td><td>Seaborn：基于 Matplotlib 的统计可视化，封装了 <code>regplot</code>、<code>boxplot</code> 等。</td></tr>
+<tr><td><code>from sklearn.pipeline import Pipeline</code></td><td><code>Pipeline</code> 把「预处理 → 特征工程 → 模型」串成一条流水线，一次性 fit / predict。</td></tr>
+<tr><td><code>from sklearn.preprocessing import StandardScaler, PolynomialFeatures</code></td><td><code>StandardScaler</code> 做 Z-score 标准化；<code>PolynomialFeatures</code> 生成多项式/交互特征。</td></tr>
+<tr><td><code>from sklearn.linear_model import LinearRegression, Ridge</code></td><td>普通最小二乘线性回归 + L2 正则化的岭回归。</td></tr>
+<tr><td><code>from sklearn.metrics import mean_squared_error, r2_score</code></td><td>两个评价指标函数：均方误差（MSE）与决定系数（R²）。</td></tr>
+<tr><td><code>from sklearn.model_selection import cross_val_score, train_test_split</code></td><td>交叉验证与训练/测试集划分工具。</td></tr>
+</table>
+
+<h3>Cell 9–10（Code）：数据集路径</h3>
+<pre><code>path = 'https://cf-courses-data.s3.us.cloud-object-storage.appdomain.cloud/IBMDeveloperSkillsNetwork-DA0101EN-Coursera/medical_insurance_dataset.csv'</code></pre>
+<p>把数据集 URL 存成变量，方便后续读取。该 CSV 没有表头（header），且缺失值用 <code>?</code> 表示。</p>
+
+<hr>
+
+<h2>2. Task 1：导入数据集</h2>
+
+<h3>Cell 11–12（Code）：读取数据并查看前 10 行</h3>
+<pre><code>df = pd.read_csv(path, header=None)
+print(df.head(10))</code></pre>
+
+<h4>逐行解释</h4>
+<ul>
+  <li><code>pd.read_csv(path, header=None)</code> —— 读取 CSV，<strong>不使用任何行作为列名</strong>，列名自动变成 0, 1, 2, … 的整数索引。因为该文件没有表头，且第一行就是数据。</li>
+  <li><code>print(df.head(10))</code> —— 打印前 10 行，确认加载成功。可以看到第 5 行 smoker 列出现了 <code>?</code>，说明有缺失值。</li>
+</ul>
+
+<h3>Cell 13–14（Code）：添加表头</h3>
+<pre><code>headers = ["age", "gender", "bmi", "no_of_children", "smoker", "region", "charges"]
+df.columns = headers</code></pre>
+
+<h4>逐行解释</h4>
+<ul>
+  <li><code>headers = [...]</code> —— 按照项目说明定义 7 个字段名。</li>
+  <li><code>df.columns = headers</code> —— 把 DataFrame 的列名整体替换为这个列表。替换后，列 0 → age，列 1 → gender，依此类推。</li>
+</ul>
+
+<h3>Cell 15–16（Code）：将 '?' 替换为 NaN</h3>
+<pre><code>df.replace('?', np.nan, inplace = True)</code></pre>
+
+<h4>逐行解释</h4>
+<ul>
+  <li><code>df.replace('?', np.nan, inplace=True)</code> —— 把 DataFrame 中所有字符串 <code>'?'</code> 替换成 <code>np.nan</code>（标准的缺失值表示）。</li>
+  <li><code>inplace=True</code> 表示原地修改，不返回新对象。</li>
+  <li><strong>为什么这样做？</strong> Pandas 和 sklearn 都认识 <code>NaN</code> 为缺失值，而 <code>'?'</code> 只是普通字符串，会导致数据类型变成 object，无法进行数值计算。</li>
+</ul>
+
+<hr>
+
+<h2>3. Task 2：数据清洗（Data Wrangling）</h2>
+
+<h3>Cell 17–19（Code）：用 df.info() 检查缺失情况</h3>
+<pre><code>print(df.info())</code></pre>
+
+<h4>逐行解释</h4>
+<ul>
+  <li><code>df.info()</code> —— 打印 DataFrame 的摘要信息：索引范围、列数、每列的非空值数量、数据类型、内存占用。</li>
+  <li><strong>输出解读：</strong>
+    <ul>
+      <li>age 列非空 2768 个（总共 2772），有 4 个缺失；</li>
+      <li>smoker 列非空 2765 个，有 7 个缺失；</li>
+      <li>age 和 smoker 的 dtype 是 <code>object</code>，说明存在字符串（因为 <code>'?'</code> 已被替换为 NaN，但列里还混有数字，Pandas 推断为 object）。</li>
+    </ul>
+  </li>
+</ul>
+
+<h3>Cell 20–21（Code）：处理缺失值并更新类型</h3>
+<pre><code>is_smoker = df['smoker'].value_counts().idxmax()
+df["smoker"].replace(np.nan, is_smoker, inplace=True)
+
+# age is a continuous variable, replace with mean age
+mean_age = df['age'].astype('float').mean(axis=0)
+df["age"].replace(np.nan, mean_age, inplace=True)
+
+# Update data types
+df[["age","smoker"]] = df[["age","smoker"]].astype("int")
+
+print(df.info())</code></pre>
+
+<h4>逐行解释</h4>
+<ul>
+  <li><code>is_smoker = df['smoker'].value_counts().idxmax()</code> —— 计算 smoker 列每个取值的出现次数，<code>idxmax()</code> 返回出现次数最多的那个值（即众数）。因为 smoker 是分类变量，用众数填充缺失值最合理。</li>
+  <li><code>df["smoker"].replace(np.nan, is_smoker, inplace=True)</code> —— 把 smoker 列的 NaN 替换为众数。</li>
+  <li><code>mean_age = df['age'].astype('float').mean(axis=0)</code> —— 先把 age 列转成 float（因为列里有 NaN，不能直接转 int），再求均值。<code>axis=0</code> 表示按列求均值。</li>
+  <li><code>df["age"].replace(np.nan, mean_age, inplace=True)</code> —— 用均值填充 age 列的缺失值。</li>
+  <li><code>df[["age","smoker"]] = df[["age","smoker"]].astype("int")</code> —— 把这两列强制转为整数类型。注意用<strong>双层方括号</strong>选择多列，返回 DataFrame，再统一 astype。</li>
+  <li><code>print(df.info())</code> —— 再次检查，确认所有列都没有缺失值，且类型都已是数值型（int64 或 float64）。</li>
+</ul>
+
+<div class="warn">
+<strong>注意：</strong>代码运行时会报 <code>FutureWarning</code>，提示 <code>df[col].replace(..., inplace=True)</code> 这种链式赋值在 Pandas 3.0 中将不再支持。推荐写法是 <code>df[col] = df[col].replace(...)</code>。虽然不影响当前结果，但属于过时用法。
+</div>
+
+<h3>Cell 22–23（Code）：舍入 charges 列</h3>
+<pre><code>df[["charges"]] = np.round(df[["charges"]],2)
+print(df.head())</code></pre>
+
+<h4>逐行解释</h4>
+<ul>
+  <li><code>np.round(df[["charges"]], 2)</code> —— 对 charges 列的所有值保留 2 位小数。</li>
+  <li>用 <code>df[["charges"]] = ...</code> 把结果写回原 DataFrame。注意这里用了双层方括号，保持 DataFrame 结构。</li>
+  <li><code>print(df.head())</code> —— 查看前 5 行，确认 charges 已变成两位小数，例如 16884.92。</li>
+</ul>
+
+<hr>
+
+<h2>4. Task 3：探索性数据分析（EDA）</h2>
+
+<h3>Cell 24–25（Code）：charges 与 bmi 的回归图</h3>
+<pre><code>sns.regplot(x="bmi", y="charges", data=df, line_kws={"color": "red"})
+plt.ylim(0,)</code></pre>
+
+<h4>逐行解释</h4>
+<ul>
+  <li><code>sns.regplot(x="bmi", y="charges", data=df, line_kws={"color": "red"})</code> —— 绘制散点图并拟合一条线性回归直线。
+    <ul>
+      <li><code>x="bmi"</code>：横轴为 BMI；<code>y="charges"</code>：纵轴为保险费用。</li>
+      <li><code>data=df</code>：指定数据来源。</li>
+      <li><code>line_kws={"color": "red"}</code>：把回归线设为红色。</li>
+    </ul>
+  </li>
+  <li><code>plt.ylim(0,)</code> —— 设置 y 轴下限为 0（上限自动）。因为费用不可能为负，固定下限让图更清晰。</li>
+</ul>
+
+<p><strong>图解读：</strong>BMI 与 charges 呈弱正相关，散点分布较分散，说明 BMI 单独对费用的解释力有限。</p>
+
+<h3>Cell 26–27（Code）：charges 与 smoker 的箱线图</h3>
+<pre><code>sns.boxplot(x="smoker", y="charges", data=df)</code></pre>
+
+<h4>逐行解释</h4>
+<ul>
+  <li><code>sns.boxplot(...)</code> —— 绘制箱线图，直观展示不同 smoker 分组下 charges 的分布差异。</li>
+  <li><strong>箱线图要素：</strong>中位数（箱内横线）、四分位数（箱体上下边）、须（1.5 倍四分位距内的极值）、离群点（须外的点）。</li>
+</ul>
+
+<p><strong>图解读：</strong>吸烟者（smoker=1）的 charges 中位数远高于不吸烟者，且分布范围更广，说明吸烟是影响费用的重要因素。</p>
+
+<h3>Cell 28–29（Code）：相关系数矩阵</h3>
+<pre><code>print(df.corr())</code></pre>
+
+<h4>逐行解释</h4>
+<ul>
+  <li><code>df.corr()</code> —— 计算所有数值列之间的 Pearson 相关系数矩阵，取值在 [-1, 1] 之间。</li>
+  <li>对角线恒为 1（自己与自己完全相关）。</li>
+  <li><strong>输出解读：</strong>
+    <ul>
+      <li><code>smoker</code> 与 <code>charges</code> 的相关系数为 <strong>0.789</strong>，是最高的一对，说明吸烟与费用强正相关。</li>
+      <li><code>age</code> 与 charges 相关系数 0.299，<code>bmi</code> 与 charges 0.200，属于弱相关。</li>
+      <li>其他特征之间的相关系数都很小，说明多重共线性不严重。</li>
+    </ul>
+  </li>
+</ul>
+
+<hr>
+
+<h2>5. Task 4：模型开发</h2>
+
+<h3>Cell 30–31（Code）：单变量线性回归（仅 smoker）</h3>
+<pre><code>X = df[['smoker']]
+Y = df['charges']
+lm = LinearRegression()
+lm.fit(X,Y)
+print(lm.score(X, Y))</code></pre>
+
+<h4>逐行解释</h4>
+<ul>
+  <li><code>X = df[['smoker']]</code> —— 用<strong>双层方括号</strong>取特征列，返回 DataFrame（二维，1 列）。sklearn 要求 X 必须是二维矩阵，传 Series 会报错。</li>
+  <li><code>Y = df['charges']</code> —— 目标变量，用 Series 即可。</li>
+  <li><code>lm = LinearRegression()</code> —— 实例化线性回归模型。</li>
+  <li><code>lm.fit(X, Y)</code> —— 训练。内部用普通最小二乘法求解斜率和截距。</li>
+  <li><code>lm.score(X, Y)</code> —— 返回训练集上的 R² 决定系数。</li>
+</ul>
+
+<p><strong>输出：</strong>R² = 0.6222。仅用「是否吸烟」一个特征，就解释了 62% 的费用变异，说明吸烟是最重要的预测因子。</p>
+
+<h3>Cell 32–33（Code）：多变量线性回归</h3>
+<pre><code>Z = df[["age", "gender", "bmi", "no_of_children", "smoker", "region"]]
+lm.fit(Z,Y)
+print(lm.score(Z, Y))</code></pre>
+
+<h4>逐行解释</h4>
+<ul>
+  <li><code>Z = df[[...6 个特征...]]</code> —— 取所有其他属性作为特征矩阵。</li>
+  <li><code>lm.fit(Z, Y)</code> —— 用 6 个特征训练多元线性回归。注意这里复用了 <code>lm</code> 对象，会覆盖之前的单变量模型。</li>
+  <li><code>lm.score(Z, Y)</code> —— 训练集 R²。</li>
+</ul>
+
+<p><strong>输出：</strong>R² = 0.7504。相比单变量模型提升明显，说明多特征提供了更多信息。</p>
+
+<h3>Cell 34–35（Code）：Pipeline 模型</h3>
+<pre><code>Input=[('scale',StandardScaler()), ('polynomial', PolynomialFeatures(include_bias=False)), ('model',LinearRegression())]
+pipe=Pipeline(Input)
+Z = Z.astype(float)
+pipe.fit(Z,Y)
+ypipe=pipe.predict(Z)
+print(r2_score(Y,ypipe))</code></pre>
+
+<h4>逐行解释</h4>
+<ul>
+  <li><code>Input=[...]</code> —— 定义 Pipeline 的三个步骤，格式为「(名字, 估计器)」的列表：
+    <ul>
+      <li><code>('scale', StandardScaler())</code>：先做 Z-score 标准化；</li>
+      <li><code>('polynomial', PolynomialFeatures(include_bias=False))</code>：生成多项式与交互项（默认 degree=2）；</li>
+      <li><code>('model', LinearRegression())</code>：最后接线性回归。</li>
+    </ul>
+  </li>
+  <li><code>pipe = Pipeline(Input)</code> —— 用列表构造 Pipeline 对象。</li>
+  <li><code>Z = Z.astype(float)</code> —— 把特征矩阵强制转为浮点型。因为 StandardScaler 内部要做除法，如果列是整数类型，某些版本会报错或产生截断。</li>
+  <li><code>pipe.fit(Z, Y)</code> —— 一次性训练整条流水线：标准化 → 多项式扩展 → 回归。</li>
+  <li><code>ypipe = pipe.predict(Z)</code> —— 用训练好的流水线做预测。</li>
+  <li><code>print(r2_score(Y, ypipe))</code> —— 计算 R²。</li>
+</ul>
+
+<h4>关键概念</h4>
+<ul>
+  <li><strong>StandardScaler：</strong>把每个特征变换成均值 0、标准差 1 的分布。公式 z = (x − μ) / σ。这里做标准化是为了让多项式特征在数值上更稳定，避免量纲差异过大。</li>
+  <li><strong>PolynomialFeatures(degree=2)：</strong>对 6 个特征生成所有二次项：6 个平方项 + C(6,2)=15 个交互项 + 6 个一次项 = 27 个特征（<code>include_bias=False</code> 不生成常数项）。</li>
+  <li><strong>Pipeline：</strong>把多个处理步骤串联，保证训练和预测时预处理完全一致，避免数据泄漏，也让代码更简洁。</li>
+</ul>
+
+<p><strong>输出：</strong>R² = 0.8453。多项式特征进一步提升了拟合能力。</p>
+
+<hr>
+
+<h2>6. Task 5：模型优化（Ridge 回归）</h2>
+
+<h3>Cell 36–37（Code）：划分训练/测试集</h3>
+<pre><code>x_train, x_test, y_train, y_test = train_test_split(Z, Y, test_size=0.2, random_state=1)</code></pre>
+
+<h4>逐行解释</h4>
+<ul>
+  <li><code>train_test_split(Z, Y, test_size=0.2, random_state=1)</code> —— 将特征 Z 和目标 Y 按 80%/20% 划分为训练集和测试集。</li>
+  <li><code>test_size=0.2</code>：测试集占 20%。</li>
+  <li><code>random_state=1</code>：固定随机种子，保证每次划分结果一致，实验可复现。</li>
+  <li>返回值顺序固定：先训练集、后测试集，且 X 与 y 一一对应。</li>
+</ul>
+
+<h3>Cell 38–39（Code）：Ridge 回归（alpha=0.1）</h3>
+<pre><code>RidgeModel=Ridge(alpha=0.1)
+RidgeModel.fit(x_train, y_train)
+yhat = RidgeModel.predict(x_test)
+print(r2_score(y_test,yhat))</code></pre>
+
+<h4>逐行解释</h4>
+<ul>
+  <li><code>Ridge(alpha=0.1)</code> —— 创建岭回归模型，正则化强度 alpha=0.1。Ridge 的损失函数为：残差平方和 + α·Σβ²。alpha 越大，惩罚越强，系数被压缩得越小。</li>
+  <li><code>RidgeModel.fit(x_train, y_train)</code> —— 用训练集训练模型。</li>
+  <li><code>yhat = RidgeModel.predict(x_test)</code> —— 对测试集做预测。</li>
+  <li><code>r2_score(y_test, yhat)</code> —— 计算测试集上的 R²，衡量模型在未见数据上的表现。</li>
+</ul>
+
+<p><strong>输出：</strong>测试集 R² = 0.6761。相比训练集上的 0.845，有明显下降，说明存在一定过拟合，但 Ridge 通过正则化起到了一定的抑制作用。</p>
+
+<h3>Cell 40–41（Code）：多项式特征 + Ridge 回归</h3>
+<pre><code>pr = PolynomialFeatures(degree=2)
+x_train_pr = pr.fit_transform(x_train)
+x_test_pr = pr.fit_transform(x_test)
+RidgeModel.fit(x_train_pr, y_train)
+y_hat = RidgeModel.predict(x_test_pr)
+print(r2_score(y_test,y_hat))</code></pre>
+
+<h4>逐行解释</h4>
+<ul>
+  <li><code>pr = PolynomialFeatures(degree=2)</code> —— 创建 2 阶多项式特征生成器。</li>
+  <li><code>x_train_pr = pr.fit_transform(x_train)</code> —— 对训练集特征做多项式扩展。<code>fit_transform</code> 同时完成「学习变换规则」和「应用变换」。</li>
+  <li><code>x_test_pr = pr.fit_transform(x_test)</code> —— 对测试集做同样的变换。严格来说应该用 <code>transform</code>（复用训练集的参数），但对 <code>PolynomialFeatures</code> 而言，变换规则不依赖数据，所以结果相同。</li>
+  <li><code>RidgeModel.fit(x_train_pr, y_train)</code> —— 用多项式特征重新训练 Ridge 模型（注意这里复用了之前的 <code>RidgeModel</code> 对象，会覆盖之前的训练结果）。</li>
+  <li><code>y_hat = RidgeModel.predict(x_test_pr)</code> —— 对测试集做预测。</li>
+  <li><code>print(r2_score(y_test, y_hat))</code> —— 计算测试集 R²。</li>
+</ul>
+
+<p><strong>输出：</strong>测试集 R² = 0.7836。相比只用 Ridge（0.6761），多项式特征 + Ridge 的组合将测试集 R² 提升到了 0.784，说明多项式扩展捕获了更多非线性关系，同时 Ridge 正则化控制了过拟合。</p>
+
+<hr>
+
+<h2>7. 结果汇总与解读</h2>
+
+<table>
+<tr><th>模型</th><th>特征</th><th>数据集</th><th>R²</th></tr>
+<tr><td>单变量线性回归</td><td>smoker</td><td>训练集</td><td>0.6222</td></tr>
+<tr><td>多变量线性回归</td><td>6 个特征</td><td>训练集</td><td>0.7504</td></tr>
+<tr><td>Pipeline（标准化+多项式+线性回归）</td><td>6 个特征 → 27 项</td><td>训练集</td><td>0.8453</td></tr>
+<tr><td>Ridge（alpha=0.1）</td><td>6 个特征</td><td>测试集</td><td>0.6761</td></tr>
+<tr><td><strong>多项式 + Ridge（alpha=0.1）</strong></td><td><strong>6 个特征 → 27 项</strong></td><td><strong>测试集</strong></td><td><strong>0.7836</strong></td></tr>
+</table>
+
+<h4>核心结论</h4>
+<ol>
+  <li><strong>吸烟是影响保险费用的最重要因素。</strong>相关系数 0.789，单变量 R² 已达 0.622。</li>
+  <li><strong>多特征模型优于单特征模型。</strong>加入年龄、BMI、子女数、性别、地区后，R² 从 0.622 提升到 0.750。</li>
+  <li><strong>非线性扩展能进一步挖掘信息。</strong>多项式特征（2 阶）将训练集 R² 提升到 0.845。</li>
+  <li><strong>Ridge 正则化有助于控制过拟合。</strong>在测试集上，多项式 + Ridge 达到 0.784，比单纯 Ridge 更好，说明正则化配合特征扩展能提升泛化能力。</li>
+</ol>
+
+<hr>
+
+<h2>8. 附：函数与概念速查表</h2>
+
+<h3>8.1 pandas 函数</h3>
+<table>
+<tr><th>函数/方法</th><th>作用</th></tr>
+<tr><td><code>pd.read_csv(path, header=None)</code></td><td>读 CSV，不使用任何行作为列名，列名自动变为 0,1,2…</td></tr>
+<tr><td><code>df.columns = headers</code></td><td>设置列名</td></tr>
+<tr><td><code>df.head(n)</code></td><td>返回前 n 行</td></tr>
+<tr><td><code>df.info()</code></td><td>打印 DataFrame 摘要：列名、非空计数、类型、内存</td></tr>
+<tr><td><code>df.replace('?', np.nan)</code></td><td>替换指定值</td></tr>
+<tr><td><code>df['col'].value_counts().idxmax()</code></td><td>求众数（出现次数最多的值）</td></tr>
+<tr><td><code>df['col'].astype('float')</code></td><td>转换数据类型</td></tr>
+<tr><td><code>df[['col1','col2']].astype('int')</code></td><td>多列同时转换类型</td></tr>
+<tr><td><code>np.round(df[['col']], 2)</code></td><td>保留两位小数</td></tr>
+<tr><td><code>df.corr()</code></td><td>计算相关系数矩阵</td></tr>
+</table>
+
+<h3>8.2 seaborn 绘图</h3>
+<table>
+<tr><th>函数</th><th>作用</th></tr>
+<tr><td><code>sns.regplot(x, y, data, line_kws)</code></td><td>散点图 + 线性回归拟合线</td></tr>
+<tr><td><code>sns.boxplot(x, y, data)</code></td><td>箱线图，展示分组分布</td></tr>
+</table>
+
+<h3>8.3 sklearn 组件</h3>
+<table>
+<tr><th>组件</th><th>作用</th></tr>
+<tr><td><code>LinearRegression</code></td><td>普通最小二乘线性回归</td></tr>
+<tr><td><code>Ridge(alpha)</code></td><td>带 L2 正则化的线性回归</td></tr>
+<tr><td><code>PolynomialFeatures(degree)</code></td><td>多项式特征生成器</td></tr>
+<tr><td><code>StandardScaler</code></td><td>Z-score 标准化</td></tr>
+<tr><td><code>Pipeline</code></td><td>串联多个变换器与最终估计器</td></tr>
+<tr><td><code>train_test_split</code></td><td>划分训练集与测试集</td></tr>
+<tr><td><code>r2_score</code></td><td>计算决定系数 R²</td></tr>
+</table>
+
+<h3>8.4 核心概念</h3>
+<table>
+<tr><th>概念</th><th>定义</th></tr>
+<tr><td><strong>R²（决定系数）</strong></td><td>模型解释目标变量总变异的比例，越接近 1 越好，可为负。</td></tr>
+<tr><td><strong>缺失值处理</strong></td><td>连续变量用均值填充，分类变量用众数填充。</td></tr>
+<tr><td><strong>相关系数</strong></td><td>衡量两个变量线性相关程度，取值 -1 到 1。</td></tr>
+<tr><td><strong>多项式特征</strong></td><td>由原始特征升幂和两两相乘生成的新特征，用于捕捉非线性关系。</td></tr>
+<tr><td><strong>标准化</strong></td><td>把特征缩放到均值 0、方差 1，使不同量纲的特征可比。</td></tr>
+<tr><td><strong>Ridge 正则化</strong></td><td>在损失函数中加入系数平方惩罚，抑制过拟合，alpha 控制强度。</td></tr>
+<tr><td><strong>Pipeline</strong></td><td>将预处理与模型训练封装成一个整体，保证流程一致。</td></tr>
+<tr><td><strong>过拟合</strong></td><td>模型在训练集上表现好，但在测试集上表现差。</td></tr>
+<tr><td><strong>训练集 / 测试集</strong></td><td>用于训练模型 / 用于评估泛化能力的数据子集。</td></tr>
+</table>
+
+<hr>
+
+<p style="text-align:center; color:#888; font-size:13px; margin-top:50px;">
+— 文档结束 · CISC3015 Module 06 实践项目代码解析 —
+</p>
+
+</body>
+</html>

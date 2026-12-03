@@ -1,0 +1,13 @@
+{
+  "n": 119390,
+  "columns": 32,
+  "positives": 44224,
+  "mapped_missing_cells": 4,
+  "children_missing": 4,
+  "nonpositive_adr": 1960,
+  "No_Show_labels": {
+    "1": 1207
+  },
+  "timing": "source paper snapshot relative to day before arrival; not booking-creation time",
+  "label_semantics": "B is_canceled includes No-Show; A label semantics may differ"
+}

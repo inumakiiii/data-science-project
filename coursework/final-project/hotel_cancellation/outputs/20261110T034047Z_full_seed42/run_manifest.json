@@ -1,0 +1,42 @@
+{
+  "run_id": "20261110T034047Z_full_seed42",
+  "python": "3.14.6",
+  "executable": "/opt/anaconda3/bin/python",
+  "platform": "macOS-26.6-arm64-arm-64bit-Mach-O",
+  "seed": 42,
+  "workers": 4,
+  "sources": [
+    {
+      "dataset": "A",
+      "path": "hotel_cancellation/data/raw/A.csv",
+      "source_page": "https://www.kaggle.com/datasets/ahsan81/hotel-reservations-classification-dataset",
+      "download_url": "https://raw.githubusercontent.com/SUKHMAN-SINGH-1612/Data-Science-Projects/main/Hotel%20Reservations%20Cancellation%20Prediction/Hotel%20Reservations.csv",
+      "sha256": "d25e1d4680b2b91bcf5fd0a6b690f26c3bdfd52eb4e434e69018cb7bd60f6782",
+      "bytes": 3240604,
+      "recorded_at": "2026-11-10T03:32:56.295684+00:00",
+      "role": "development and holdout"
+    },
+    {
+      "dataset": "B",
+      "path": "hotel_cancellation/data/raw/B.csv",
+      "source_page": "https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand",
+      "download_url": "https://api.kaggle.com/v1/datasets/download/jessemostipak/hotel-booking-demand",
+      "sha256": "7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06",
+      "bytes": 16855599,
+      "recorded_at": "2026-11-10T03:32:56.302212+00:00",
+      "role": "external evaluation only"
+    }
+  ],
+  "code_sha256": "0d1895ed03c882be3a74b437ab7168680b25bfd941a83967a3131d0ffd37f195",
+  "protocol_sha256": "9a32e2b637e97914157f1a42e80ef9a24d8e9e874d891ea2ad8431888d524e65",
+  "feature_workbook_sha256": "4278ea471baf1ffc29c72019d49a70e97d7e8e0455809d68126554a949efb4f3",
+  "environment_change": "Python 3.14.6 in local Anaconda base; proposal specified 3.11",
+  "status": "complete",
+  "started_utc": "2026-11-10T03:40:47.141713+00:00",
+  "training_source_sha256": "0d1895ed03c882be3a74b437ab7168680b25bfd941a83967a3131d0ffd37f195",
+  "postprocessing_source_sha256": "9eaf23f8f8656ada1025b648aa447432a2d02a2931659d77623a866a40bdad1e",
+  "recovery_note": "PDP integer dtype converted to float for plotting only; LR resampling lookup optimized preserving exact draws. Original models, folds, thresholds and predictions retained.",
+  "finished_utc": "2026-11-10T04:49:41.278508+00:00",
+  "delivery_validated_at_utc": "2026-11-10T04:57:25.249238+00:00",
+  "package_edit_note": "Packaging edit: the notebook replays the frozen run by default and verifies the shipped workbook; begin() tolerates the absence of the optional spreadsheet builder. Training code, splits, models and predictions are unchanged."
+}

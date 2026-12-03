@@ -1,0 +1,9 @@
+model,metric,lower_95,upper_95,replicates,unit
+Dummy,F1,0.0,0.0,1000,predictor group
+Dummy,ROC_AUC,0.5,0.5,1000,predictor group
+Forest,F1,0.745282116280326,0.8299379948145339,1000,predictor group
+Forest,ROC_AUC,0.9072357661518302,0.94539467896831,1000,predictor group
+Logistic,F1,0.6684703173851045,0.7564296046287367,1000,predictor group
+Logistic,ROC_AUC,0.8513906837869104,0.8910421734960138,1000,predictor group
+Tree,F1,0.7513814323022032,0.8172814797312299,1000,predictor group
+Tree,ROC_AUC,0.8968790683189247,0.9294592898274052,1000,predictor group

@@ -1,0 +1,15 @@
+{
+  "rows": 36275,
+  "canceled": 11885,
+  "not_canceled": 24390,
+  "missing_raw_cells": 0,
+  "invalid_dates": 37,
+  "zero_nights": 78,
+  "zero_price": 545,
+  "excel_formula_validation": "all 36,275 rows x 7 formula columns reconciled independently",
+  "source_workbook_sha256": "4278ea471baf1ffc29c72019d49a70e97d7e8e0455809d68126554a949efb4f3",
+  "unique_groups": 25867,
+  "rows_in_repeated_groups": 13568,
+  "duplicate_excess_rows": 10408,
+  "legacy_10275_definition": 10275
+}

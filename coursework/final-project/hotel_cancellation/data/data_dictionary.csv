@@ -1,0 +1,26 @@
+field,meaning,unit,role,handling_or_limitation
+Booking_ID,reservation identifier,identifier,excluded,No behavior or target information
+no_of_adults,adults,persons,input,"Booking-time availability assumed, not event-history verified"
+no_of_children,children,persons,input,B uses children+babies per proposal; semantic limitation
+no_of_weekend_nights,weekend nights,nights,input,Zero total nights retained with audit flag
+no_of_week_nights,week nights,nights,input,Zero total nights retained with audit flag
+type_of_meal_plan,reserved meal plan,category,input,B coding not force-mapped
+required_car_parking_space,parking requirement,indicator,input,Availability timing uncertain; removed in conservative sensitivity
+room_type_reserved,reserved room type,category,input,B coding not force-mapped
+lead_time,booking-to-arrival interval,days,input,Raw numeric retained
+arrival_year,arrival year,year,input,Removed in without-year sensitivity
+arrival_month,arrival month,month category,input,1 to 12; categorical encoding
+arrival_date,arrival day of month,day,audit and derivation,37 source dates are 2018-02-29; raw value preserved
+market_segment_type,market segment,category,input,B coding not force-mapped
+repeated_guest,repeat guest,indicator,input,Historical status; not a customer identifier
+no_of_previous_cancellations,previous canceled bookings,count,input,Recorded historical count
+no_of_previous_bookings_not_canceled,previous non-canceled bookings,count,input,Recorded historical count
+avg_price_per_room,average room price,source price units; currency unverified,input,Zero retained; removed in conservative sensitivity
+no_of_special_requests,special requests,count,input,Availability timing uncertain; removed in conservative sensitivity
+booking_status,final cancellation outcome,Canceled / Not_Canceled,target,Canceled=1; excluded from feature groups
+total_nights,weekend+week nights,nights,Excel-derived input,Bookings_A!U2:U36276
+total_guests,adults+children,persons,Excel-derived input,Bookings_A!V2:V36276
+price_per_guest,"price/max(total_guests,1)",source price units per person,Excel-derived input,Bookings_A!W2:W36276
+is_family,children>0,indicator,Excel-derived input,Bookings_A!X2:X36276
+arrival_weekday,weekday from valid date,Mon=1..Sun=7; 0=Unknown,Excel-derived input,Bookings_A!Y2:Y36276; 0 becomes Unknown in model
+season,month grouping,Dec-Feb / Mar-May / Jun-Aug / Sep-Nov,Excel-derived input,Bookings_A!Z2:Z36276; not an inferred geographic climate

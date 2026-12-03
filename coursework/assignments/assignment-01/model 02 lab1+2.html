@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>CISC7204 Assgn01 Module 02 - Data Wrangling 数据整理 复习资料</title>
+<style>
+  body { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; max-width: 900px; margin: 0 auto; padding: 30px; color: #2c3e50; line-height: 1.7; }
+  h1 { color: #00695c; border-bottom: 3px solid #00695c; padding-bottom: 8px; }
+  h2 { color: #00897b; border-left: 5px solid #00897b; padding-left: 10px; margin-top: 40px; }
+  h3 { color: #26a69a; }
+  .func { background: #f0faf8; border: 1px solid #b2dfdb; border-radius: 8px; padding: 15px 20px; margin: 20px 0; }
+  .func h3 { margin-top: 0; color: #00695c; font-family: Consolas, monospace; }
+  code { background: #eceff1; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; color: #c62828; font-size: 0.95em; }
+  pre { background: #263238; color: #eceff1; padding: 15px; border-radius: 8px; overflow-x: auto; font-family: Consolas, monospace; font-size: 0.9em; line-height: 1.5; }
+  pre code { background: none; color: #a5d6a7; padding: 0; }
+  .note { background: #fff8e1; border-left: 5px solid #ffc107; padding: 10px 15px; border-radius: 0 8px 8px 0; margin: 15px 0; }
+  .tip { background: #e8f5e9; border-left: 5px solid #43a047; padding: 10px 15px; border-radius: 0 8px 8px 0; margin: 15px 0; }
+  .concept { background: #e3f2fd; border: 1px solid #90caf9; border-radius: 8px; padding: 12px 18px; margin: 15px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+  th, td { border: 1px solid #90a4ae; padding: 8px 12px; text-align: left; }
+  th { background: #00897b; color: white; }
+  tr:nth-child(even) { background: #f0faf8; }
+  .toc { background: #effbf9; border: 1px solid #80cbc4; border-radius: 8px; padding: 15px 25px; }
+  .toc a { color: #00695c; text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .out { background: #f3e5f5; border: 1px solid #ce93d8; border-radius: 8px; padding: 10px 15px; font-family: Consolas, monospace; font-size: 0.85em; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+
+<h1>CISC7204 Assgn01 Module 02 复习资料<br><small>Data Wrangling 数据整理（Lab01 汽车数据 + Lab02 笔记本价格数据）</small></h1>
+
+<div class="concept">
+<b>🎯 Data Wrangling 的目的</b>：将数据从初始格式转换为更适合分析的格式。三大目标：<b>处理缺失值 (Handle missing values)</b>、<b>纠正数据格式 (Correct data formatting)</b>、<b>数据标准化与归一化 (Standardize &amp; Normalize)</b>。处理缺失值的三个步骤：<b>识别 → 处理 → 纠正格式</b>。
+</div>
+
+<div class="toc">
+<b>📋 目录</b>
+<ol>
+  <li><a href="#isnull">识别缺失值：df.isnull() / df.notnull()</a></li>
+  <li><a href="#vcount">统计缺失值与频次：value_counts()</a></li>
+  <li><a href="#mean">均值替换缺失值：mean() + astype() + replace()</a></li>
+  <li><a href="#freq">众数替换缺失值：idxmax()</a></li>
+  <li><a href="#dropna">删除缺失行 + reset_index()</a></li>
+  <li><a href="#astype">纠正数据类型：astype()</a></li>
+  <li><a href="#standard">数据标准化（单位换算 + rename + np.round）</a></li>
+  <li><a href="#normalize">数据归一化（除以最大值）</a></li>
+  <li><a href="#binning">分箱 Binning：np.linspace + pd.cut</a></li>
+  <li><a href="#dummies">指示变量（哑变量）：pd.get_dummies + concat + drop</a></li>
+  <li><a href="#plot">matplotlib 画图：hist + bar</a></li>
+  <li><a href="#faq">易错点与决策表</a></li>
+</ol>
+</div>
+
+<h2 id="isnull">1. 识别缺失值：df.isnull() / df.notnull()</h2>
+<div class="func">
+<h3>df.isnull() / df.notnull()</h3>
+<p><b>作用</b>：返回与 DataFrame 形状相同的<b>布尔 DataFrame</b> —— <code>isnull()</code> 中缺失值位置为 <code>True</code>，非缺失为 <code>False</code>；<code>notnull()</code> 相反。使用前必须先把 <code>?</code> 替换为 <code>np.nan</code>（用 <code>df.replace("?", np.nan, inplace=True)</code>）。</p>
+<p><b>例子（Lab01）</b>：</p>
+<pre><code>import numpy as np
+df.replace("?", np.nan, inplace = True)   # 先把 "?" 换成 NaN
+
+missing_data = df.isnull()
+missing_data.head(5)</code></pre>
+<p class="out">   symboling  normalized-losses   make  ...
+0      False               True  False
+1      False               True  False
+# True = 该位置是缺失值</p>
+<p><b>例子（Lab02 Task-1，完整写法）</b>：</p>
+<pre><code>missing_data = df.isnull()
+print(missing_data.head())
+for column in missing_data.columns.values.tolist():
+    print(column)
+    print(missing_data[column].value_counts())
+    print("")</code></pre>
+<div class="tip">💡 缺失值检查三件套：<code>isnull()</code> → <code>columns.values.tolist()</code> 遍历每列 → <code>value_counts()</code> 数 True 的个数。</div>
+</div>
+
+<h2 id="vcount">2. 统计每列缺失数量与值频次：value_counts()</h2>
+<div class="func">
+<h3>df['列名'].value_counts()</h3>
+<p><b>作用 1</b>：对布尔 Series 计数，统计每列有多少个 True（缺失）/ False（非缺失）。</p>
+<p><b>作用 2</b>：对普通列统计各取值出现的频次（降序排列），可用于找<b>众数</b>。</p>
+<p><b>例子（Lab01：数缺失值）</b>：</p>
+<pre><code>for column in missing_data.columns.values.tolist():
+    print(column)
+    print(missing_data[column].value_counts())</code></pre>
+<p class="out">normalized-losses
+False    164
+True      41        ← 41 个缺失
+num-of-doors
+False    203
+True       2        ← 2 个缺失</p>
+<p><b>例子（Lab01：数取值频次，找众数）</b>：</p>
+<pre><code>df['num-of-doors'].value_counts()</code></pre>
+<p class="out">num-of-doors
+four    114
+two      89
+Name: count, dtype: int64</p>
+<div class="tip">💡 Lab01 共 7 列有缺失：normalized-losses(41)、num-of-doors(2)、bore(4)、stroke(4)、horsepower(2)、peak-rpm(2)、price(4)。Lab02 有 2 列：Screen_Size_cm(4)、Weight_kg(5)。</div>
+</div>
+
+<h2 id="mean">3. 均值替换缺失值：mean() + astype() + replace()</h2>
+<div class="func">
+<h3>三步套路：astype('float') → mean(axis=0) → replace(np.nan, 均值)</h3>
+<p><b>为什么先 astype('float')</b>：这些列因含 "?" 是 object 类型，无法直接求均值，必须先转成 float。</p>
+<p><b>例子（Lab01，Q1 模板，适用于 stroke 等数值列）</b>：</p>
+<pre><code># ① 计算均值（astype 转 float 后才能 mean）
+avg_norm_loss = df["normalized-losses"].astype("float").mean(axis=0)
+print("Average of normalized-losses:", avg_norm_loss)   # 输出 122.0
+
+# ② 用均值替换 NaN
+df["normalized-losses"].replace(np.nan, avg_norm_loss, inplace=True)
+
+# bore / stroke / horsepower / peak-rpm 同理
+avg_bore = df['bore'].astype('float').mean(axis=0)
+df["bore"].replace(np.nan, avg_bore, inplace=True)
+
+avg_stroke = df['stroke'].astype('float').mean(axis=0)
+print("Average stroke:", avg_stroke)
+df["stroke"].replace(np.nan, avg_stroke, inplace=True)
+
+avg_horsepower = df['horsepower'].astype('float').mean(axis=0)
+df['horsepower'].replace(np.nan, avg_horsepower, inplace=True)
+
+avg_peakrpm = df['peak-rpm'].astype('float').mean(axis=0)
+df['peak-rpm'].replace(np.nan, avg_peakrpm, inplace=True)</code></pre>
+<p><b>例子（Lab02 Task-2）</b>：</p>
+<pre><code>avg_weight = df['Weight_kg'].astype('float').mean(axis = 0)
+df["Weight_kg"].replace(np.nan, avg_weight, inplace = True)</code></pre>
+<div class="tip">💡 <code>axis=0</code> 表示沿列方向（对整列所有行元素）求均值。</div>
+</div>
+
+<h2 id="freq">4. 众数替换缺失值：idxmax()</h2>
+<div class="func">
+<h3>df['列名'].value_counts().idxmax()</h3>
+<p><b>作用</b>：<code>value_counts()</code> 统计各值频次后，<code>.idxmax()</code> 返回<b>出现次数最多的值的索引（即众数）</b>。用于<b>类别型(categorical)列</b>的缺失值替换。</p>
+<p><b>例子（Lab01：num-of-doors 缺失 2 个，four 出现 114 次最多）</b>：</p>
+<pre><code>df['num-of-doors'].value_counts().idxmax()   # 返回 'four'
+
+df["num-of-doors"].replace(np.nan, "four", inplace=True)</code></pre>
+<p><b>例子（Lab02 Task-2：Screen_Size_cm 缺失 4 个，用众数替换）</b>：</p>
+<pre><code>common_screen_size = df['Screen_Size_cm'].value_counts().idxmax()
+df["Screen_Size_cm"].replace(np.nan, common_screen_size, inplace=True)</code></pre>
+<div class="note">⚠️ <b>替换策略选择</b>：<b>连续型数值列 → 用均值(mean)</b>（如 Weight_kg, bore）；<b>类别型列 → 用众数/最高频值(frequency)</b>（如 num-of-doors, Screen_Size_cm）。</div>
+</div>
+
+<h2 id="dropna">5. 删除缺失行 + reset_index()</h2>
+<div class="func">
+<h3>df.dropna(subset=["price"], axis=0, inplace=True) + df.reset_index(drop=True)</h3>
+<p><b>何时删行</b>：当缺失的列<b>正好是你要预测/分析的目标变量</b>时（如 price），这行数据没有意义，直接整行删除。</p>
+<p><b>reset_index</b>：删除行后行索引会出现"空洞"（如 0,1,2,4,7...），用 <code>reset_index(drop=True)</code> 重新编号为 0,1,2,3...。</p>
+<p><b>例子（Lab01）</b>：</p>
+<pre><code># simply drop whole row with NaN in "price" column
+df.dropna(subset=["price"], axis=0, inplace=True)
+
+# reset index, because we droped two rows
+df.reset_index(drop=True, inplace=True)</code></pre>
+</div>
+
+<h2 id="astype">6. 纠正数据类型：astype()</h2>
+<div class="func">
+<h3>df[['列1','列2']] = df[['列1','列2']].astype("float")</h3>
+<p><b>作用</b>：把列转换为正确的数据类型。数值列（如 bore, price）应转为 <code>float</code>/<code>int</code>；类别文本列保持 <code>object</code>。</p>
+<p><b>例子（Lab01：一次性转换多列）</b>：</p>
+<pre><code>df.dtypes   # 转换前：bore/stroke/price/peak-rpm 都是 object
+
+df[["bore", "stroke"]] = df[["bore", "stroke"]].astype("float")
+df[["normalized-losses"]] = df[["normalized-losses"]].astype("int")
+df[["price"]] = df[["price"]].astype("float")
+df[["peak-rpm"]] = df[["peak-rpm"]].astype("float")
+
+df.dtypes   # 转换后：bore/stroke/price/peak-rpm → float64，normalized-losses → int64</code></pre>
+<p><b>例子（Lab02 Task-3）</b>：</p>
+<pre><code>df[["Weight_kg","Screen_Size_cm"]] = df[["Weight_kg","Screen_Size_cm"]].astype("float")</code></pre>
+<p><b>Lab02 附带例子：np.round 四舍五入</b>：</p>
+<pre><code>df[['Screen_Size_cm']] = np.round(df[['Screen_Size_cm']],2)   # 保留 2 位小数</code></pre>
+<div class="note">⚠️ 检查类型用 <code>df.dtypes</code>；转换用 <code>df.astype()</code>。两者是一对，考试常考"哪些列类型不对、怎么改"。</div>
+</div>
+
+<h2 id="standard">7. 数据标准化 Data Standardization（单位换算 + rename）</h2>
+<div class="concept">
+<b>📖 概念</b>：Standardization = 把数据变换到统一的格式/单位，使数据可以有意义地比较。注意与"归一化"区分：课程中 standardization 指<b>单位/格式的统一转换</b>。
+</div>
+<div class="func">
+<h3>换算公式 + df.rename(columns={...}, inplace=True)</h3>
+<p><b>例子（Lab01：mpg → L/100km，Q2 模板）</b>：</p>
+<pre><code># 公式：L/100km = 235 / mpg
+df['city-L/100km'] = 235/df["city-mpg"]       # 新增一列存放转换结果
+
+df["highway-mpg"] = 235/df["highway-mpg"]     # 转换原列的值
+df.rename(columns = {'highway-mpg':'highway-L/100km'}, inplace = True)   # 改列名</code></pre>
+<p><b>例子（Lab02 Task-4：kg→磅、cm→英寸）</b>：</p>
+<pre><code># 1 inch = 2.54 cm；1 kg = 2.205 pounds
+df["Weight_kg"] = df["Weight_kg"]*2.205
+df.rename(columns = {'Weight_kg':'Weight_pounds'}, inplace = True)
+
+df["Screen_Size_cm"] = df["Screen_Size_cm"]/2.54
+df.rename(columns={'Screen_Size_cm':'Screen_Size_inch'}, inplace=True)</code></pre>
+<div class="tip">💡 套路：先<b>转换数值</b>（乘除换算系数），再<b>rename 改列名</b>使名字与单位一致。<code>df['新列'] = 235/df['旧列']</code> 这种写法会<b>新增一列</b>；直接改 <code>df['旧列'] = ...</code> 是<b>原地覆盖</b>原列。</div>
+</div>
+
+<h2 id="normalize">8. 数据归一化 Data Normalization</h2>
+<div class="concept">
+<b>📖 概念</b>：Normalization = 把多个变量的值缩放到相似的范围。常见方式：<b>① 均值→0；② 方差→1；③ 值域缩放到 [0,1]</b>。本课程使用的是第③种。
+</div>
+<div class="func">
+<h3>原值 / 最大值 → 缩放到 [0,1]</h3>
+<p><b>例子（Lab01 Q3：length / width / height 归一化）</b>：</p>
+<pre><code># replace (original value) by (original value)/(maximum value)
+df['length'] = df['length']/df['length'].max()
+df['width']  = df['width']/df['width'].max()
+df['height'] = df['height']/df['height'].max()
+
+df[['length','width','height']].head()</code></pre>
+<p class="out">     length     width    height
+0  0.811148  0.890278  0.816054   ← 所有值都在 0~1 之间</p>
+<p><b>例子（Lab02：CPU_frequency 归一化）</b>：</p>
+<pre><code>df['CPU_frequency'] = df['CPU_frequency']/df['CPU_frequency'].max()</code></pre>
+<div class="tip">💡 <b>Standardization vs Normalization</b>：Standardization（标准化）= 换单位让数据<b>可比</b>（如 mpg→L/100km）；Normalization（归一化）= 缩放到 0~1 的<b>相同范围</b>（原值/最大值）。考试必考概念辨析！</div>
+</div>
+
+<h2 id="binning">9. 分箱 Binning：np.linspace + pd.cut</h2>
+<div class="func">
+<h3>np.linspace(最小值, 最大值, 分点个数) + pd.cut(数据, 分点, labels=组名, include_lowest=True)</h3>
+<p><b>作用</b>：把连续数值变量切成若干<b>离散类别</b>。n 个箱需要 <b>n+1 个分点</b>（3 个箱 → 4 个分点）。</p>
+<p><b>三步套路</b>：① <code>np.linspace(min, max, 4)</code> 生成分点 → ② 定义组名列表 → ③ <code>pd.cut()</code> 打标签。</p>
+<p><b>例子（Lab01：horsepower 分 3 箱）</b>：</p>
+<pre><code># 先确保是数值类型（binning 前转换类型）
+df["horsepower"]=df["horsepower"].astype(int, copy=True)
+
+# ① 生成 4 个分点（3 个等宽箱）
+bins = np.linspace(min(df["horsepower"]), max(df["horsepower"]), 4)
+# array([ 48. , 119.33, 190.67, 262. ])
+
+# ② 组名（3 个箱 = 3 个名字）
+group_names = ['Low', 'Medium', 'High']
+
+# ③ 分箱，存入新列
+df['horsepower-binned'] = pd.cut(df['horsepower'], bins, labels=group_names, include_lowest=True)
+
+df[['horsepower','horsepower-binned']].head(20)
+df["horsepower-binned"].value_counts()</code></pre>
+<p class="out">horsepower-binned
+Low       153
+Medium     43
+High        5</p>
+<p><b>例子（Lab02 Task-5：Price 分箱 + 画条形图）</b>：</p>
+<pre><code>bins = np.linspace(min(df["Price"]), max(df["Price"]), 4)
+group_names = ['Low', 'Medium', 'High']
+df['Price-binned'] = pd.cut(df['Price'], bins, labels = group_names, include_lowest = True)</code></pre>
+<div class="note">⚠️ <code>include_lowest=True</code> 别忘了——否则最小值 48 会被漏掉，无法归入第一个箱。</div>
+</div>
+
+<h2 id="dummies">10. 指示变量（哑变量）：pd.get_dummies + concat + drop</h2>
+<div class="func">
+<h3>pd.get_dummies(df['类别列']) + pd.concat([df, 哑变量], axis=1) + df.drop('原列', axis=1)</h3>
+<p><b>作用</b>：把类别型文本变量（如 fuel-type: gas/diesel）转换成 0/1 数值列，供回归分析使用。回归只认数字不认文字。</p>
+<p><b>五步套路</b>：① get_dummies 生成 0/1 列 → ② rename 改列名 → ③ concat 横向合并 → ④ drop 删除原列。</p>
+<p><b>例子（Lab01：fuel-type → Q4/Q5 模板）</b>：</p>
+<pre><code># ① 生成指示变量
+dummy_variable_1 = pd.get_dummies(df["fuel-type"])
+#    diesel   gas
+# 0   False  True
+# 1   False  True
+
+# ② 改列名（更清晰）
+dummy_variable_1.rename(columns={'gas':'fuel-type-gas', 'diesel':'fuel-type-diesel'}, inplace=True)
+
+# ③ 合并到原 df（axis=1 横向按列拼接）
+df = pd.concat([df, dummy_variable_1], axis=1)
+
+# ④ 删除原类别列
+df.drop("fuel-type", axis = 1, inplace=True)</code></pre>
+<p><b>例子（Lab01 Q4/Q5：aspiration 的完整复刻）</b>：</p>
+<pre><code># Q4: 生成并重命名
+dummy_variable_2 = pd.get_dummies(df['aspiration'])
+dummy_variable_2.rename(columns = {'std':'aspiration-std', 'turbo':'aspiration-turbo'}, inplace = True)
+
+# Q5: 合并并删除原列
+df = pd.concat([df, dummy_variable_2], axis=1)
+df.drop('aspiration', axis=1, inplace=True)</code></pre>
+<p><b>例子（Lab02 Task-6：Screen → 两个指示变量）</b>：</p>
+<pre><code>dummy_variable_1 = pd.get_dummies(df["Screen"])
+dummy_variable_1.rename(columns={'IPS Panel':'Screen-IPS_panel', 'Full HD':'Screen-Full_HD'}, inplace=True)
+df = pd.concat([df, dummy_variable_1], axis=1)
+df.drop("Screen", axis=1, inplace=True)</code></pre>
+<p><b>保存最终结果</b>：</p>
+<pre><code>df.to_csv('clean_df.csv')</code></pre>
+<div class="tip">💡 <code>pd.concat([df1, df2], axis=1)</code> 是<b>横向</b>拼接（列方向）；<code>axis=0</code> 是纵向拼接（追加行）。<code>df.drop('列名', axis=1, inplace=True)</code> 删除列。</div>
+</div>
+
+<h2 id="plot">11. matplotlib 画图：hist + bar</h2>
+<div class="func">
+<h3>plt.hist() 直方图 / plt.bar() 条形图</h3>
+<p><b>例子（Lab01：分箱前先看 horsepower 分布，用直方图）</b>：</p>
+<pre><code>%matplotlib inline
+import matplotlib as plt
+from matplotlib import pyplot
+plt.pyplot.hist(df["horsepower"])
+plt.pyplot.xlabel("horsepower")
+plt.pyplot.ylabel("count")
+plt.pyplot.title("horsepower bins")</code></pre>
+<p><b>例子（Lab01/Lab02：画分箱结果的条形图）</b>：</p>
+<pre><code># Lab01
+pyplot.bar(group_names, df["horsepower-binned"].value_counts())
+plt.pyplot.xlabel("horsepower"); plt.pyplot.ylabel("count"); plt.pyplot.title("horsepower bins")
+
+# Lab02 Task-5
+plt.bar(group_names, df["Price-binned"].value_counts())
+plt.xlabel("Price"); plt.ylabel("count"); plt.title("Price bins")</code></pre>
+<div class="tip">💡 <code>plt.hist(数值列)</code> 看连续分布；<code>plt.bar(组名, 各组计数)</code> 看分箱后各类别数量。完整模板：<code>import matplotlib.pyplot as plt; %matplotlib inline</code>（Lab02 开头写法）。</div>
+</div>
+
+<h2 id="faq">12. 易错点与决策表（考前必看）</h2>
+<h3>缺失值处理决策表</h3>
+<table>
+<tr><th>数据类型</th><th>替换方法</th><th>例子（Lab01 / Lab02）</th></tr>
+<tr><td>连续数值列</td><td>替换为<b>均值</b> mean</td><td>normalized-losses、bore、stroke、horsepower、peak-rpm / Weight_kg</td></tr>
+<tr><td>类别列</td><td>替换为<b>众数</b>（最高频值）</td><td>num-of-doors → "four"（114次）/ Screen_Size_cm</td></tr>
+<tr><td>目标变量列</td><td><b>整行删除</b> dropna</td><td>price（4 行直接删掉）</td></tr>
+</table>
+<h3>易错点清单</h3>
+<div class="note">
+<ol>
+<li><b>顺序不能反</b>：replace("?", np.nan) → isnull() 检查 → 按策略替换 → dropna → astype 纠正类型。</li>
+<li>求均值前必须 <code>astype('float')</code>，object 列不能直接 mean。</li>
+<li><code>np.linspace(min, max, 4)</code> 生成 4 个分点 = <b>3 个箱</b>（n 个箱要 n+1 个点）。</li>
+<li><code>pd.cut()</code> 记得加 <code>include_lowest=True</code>，否则最小值分不进第一箱。</li>
+<li>删除行后索引有缺口，要用 <code>reset_index(drop=True, inplace=True)</code> 重排。</li>
+<li><b>Standardization ≠ Normalization</b>：标准化=换统一单位（235/mpg、×2.205）；归一化=原值/最大值缩放到 [0,1]。</li>
+<li>指示变量套路别漏步：get_dummies → rename → concat(axis=1) → drop 原列。</li>
+<li>转换单位后要用 <code>rename()</code> 同步改列名（Weight_kg → Weight_pounds）。</li>
+<li><code>df['新列'] = 235/df['旧列']</code> 新增列；<code>df['旧列'] = ...</code> 覆盖原列 —— 看清题目要求哪种。</li>
+<li>数缺失值：遍历 <code>missing_data.columns.values.tolist()</code>，配合 <code>value_counts()</code> 数 True。</li>
+</ol>
+</div>
+
+<h2>核心流程总结（完整代码模板）</h2>
+<pre><code># ===== Data Wrangling 完整流程 =====
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+%matplotlib inline
+
+# ── 1. 识别缺失值 ──
+df.replace("?", np.nan, inplace=True)
+missing_data = df.isnull()
+for column in missing_data.columns.values.tolist():
+    print(column, missing_data[column].value_counts())
+
+# ── 2. 处理缺失值 ──
+# 数值列 → 均值
+avg = df['列名'].astype('float').mean(axis=0)
+df['列名'].replace(np.nan, avg, inplace=True)
+# 类别列 → 众数
+df['类别列'].replace(np.nan, df['类别列'].value_counts().idxmax(), inplace=True)
+# 目标列 → 删行
+df.dropna(subset=['price'], axis=0, inplace=True)
+df.reset_index(drop=True, inplace=True)
+
+# ── 3. 纠正格式 ──
+df[['bore','stroke','price','peak-rpm']] = df[['bore','stroke','price','peak-rpm']].astype('float')
+
+# ── 4. 标准化（换单位） ──
+df['highway-mpg'] = 235/df['highway-mpg']
+df.rename(columns={'highway-mpg':'highway-L/100km'}, inplace=True)
+
+# ── 5. 归一化（0~1） ──
+df['length'] = df['length']/df['length'].max()
+
+# ── 6. 分箱 ──
+bins = np.linspace(min(df['horsepower']), max(df['horsepower']), 4)
+group_names = ['Low','Medium','High']
+df['horsepower-binned'] = pd.cut(df['horsepower'], bins, labels=group_names, include_lowest=True)
+plt.bar(group_names, df['horsepower-binned'].value_counts())
+
+# ── 7. 指示变量 ──
+dummy = pd.get_dummies(df['fuel-type'])
+dummy.rename(columns={'gas':'fuel-type-gas','diesel':'fuel-type-diesel'}, inplace=True)
+df = pd.concat([df, dummy], axis=1)
+df.drop('fuel-type', axis=1, inplace=True)
+
+# ── 8. 保存 ──
+df.to_csv('clean_df.csv')</code></pre>
+
+<p style="text-align:center; color:#78909c; margin-top:50px;">— Module 02 复习资料完 —<br>CISC7204 Assgn01 Module 02 · Lab01 (Data Wrangling) &amp; Lab02 (Practice Lab)</p>
+
+</body>
+</html>

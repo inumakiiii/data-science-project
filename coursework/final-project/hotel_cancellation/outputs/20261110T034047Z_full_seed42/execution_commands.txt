@@ -1,0 +1,12 @@
+Portable commands (any operating system)
+
+Install:
+python -m pip install -r requirements.lock.txt
+
+Open the notebook:
+python -m jupyter lab notebooks/01_project_rerun.ipynb
+
+Headless replay of the frozen run:
+python run_notebook.py
+
+Frozen run shipped with this archive: 20261110T034047Z_full_seed42

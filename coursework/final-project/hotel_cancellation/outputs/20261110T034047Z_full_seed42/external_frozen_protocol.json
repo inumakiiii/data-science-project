@@ -1,0 +1,23 @@
+{
+  "features": [
+    "lead_time",
+    "no_of_adults",
+    "no_of_children",
+    "no_of_weekend_nights",
+    "no_of_week_nights",
+    "repeated_guest",
+    "no_of_previous_cancellations",
+    "no_of_previous_bookings_not_canceled",
+    "arrival_month"
+  ],
+  "model": "Forest",
+  "parameters": {
+    "model__n_estimators": 800,
+    "model__min_samples_leaf": 10,
+    "model__max_features": "log2",
+    "model__max_depth": null
+  },
+  "threshold": 0.43,
+  "frozen_at_utc": "2026-11-10T04:16:30.323191+00:00",
+  "note": "freeze before reading B predictions; retrospective transfer evaluation, not proven booking-creation deployment"
+}

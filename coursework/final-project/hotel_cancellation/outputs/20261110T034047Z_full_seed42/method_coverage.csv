@@ -1,0 +1,13 @@
+method,status,count,scope
+Logistic main search,complete,4,4 candidates x 5 group folds
+Tree main search,complete,180,180 candidates x 5 group folds
+Forest main search,complete,50,50 candidates x 5 group folds
+OOF threshold selection,complete,5,development only; threshold grid .01-.99
+Hold-out bootstrap,complete,1000,predictor-group resampling; paired comparisons
+Permutation importance,complete,10,"10 repeats per feature, all three learned models"
+LR coefficient intervals,complete,200,"development-group bootstrap, penalized descriptive coefficients"
+Sensitivity experiments,complete,6,fixed split/parameters/threshold; not model selection
+External B evaluation,complete,119390,reduced nine-feature model; retrospective transfer limitations
+Nested CV,not performed,0,optional extension; no unbiased nested-CV claim
+New online deployment data,not available,0,not part of supplied public sources
+Additional exploratory hypothesis tests,not part of this execution,0,This run implements the agreed feasibility protocol; does not claim all optional Proposal analyses

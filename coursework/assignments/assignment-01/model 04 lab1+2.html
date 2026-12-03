@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>CISC7204 Assgn01 Module 04 复习资料 - 模型开发</title>
+<style>
+  body { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; max-width: 1000px; margin: 0 auto; padding: 30px; color: #2c3e50; line-height: 1.7; }
+  h1 { color: #0d47a1; border-bottom: 3px solid #0d47a1; padding-bottom: 8px; }
+  h2 { color: #1565c0; border-left: 5px solid #1565c0; padding-left: 10px; margin-top: 42px; }
+  h3 { color: #1e88e5; }
+  .func { background: #f5f9ff; border: 1px solid #bbdefb; border-radius: 8px; padding: 15px 20px; margin: 20px 0; }
+  .func h3 { margin-top: 0; color: #0d47a1; font-family: Consolas, monospace; }
+  code { background: #eceff1; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; color: #c62828; font-size: 0.95em; }
+  pre { background: #263238; color: #eceff1; padding: 15px; border-radius: 8px; overflow-x: auto; font-family: Consolas, monospace; font-size: 0.9em; line-height: 1.55; }
+  pre code { background: none; color: #a5d6a7; padding: 0; }
+  .note { background: #fff8e1; border-left: 5px solid #ffc107; padding: 10px 15px; border-radius: 0 8px 8px 0; margin: 15px 0; }
+  .tip { background: #e8f5e9; border-left: 5px solid #43a047; padding: 10px 15px; border-radius: 0 8px 8px 0; margin: 15px 0; }
+  .warn { background: #ffebee; border-left: 5px solid #e53935; padding: 10px 15px; border-radius: 0 8px 8px 0; margin: 15px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+  th, td { border: 1px solid #90a4ae; padding: 8px 12px; text-align: left; }
+  th { background: #1565c0; color: white; }
+  tr:nth-child(even) { background: #f5f9ff; }
+  .toc { background: #f0f7ff; border: 1px solid #90caf9; border-radius: 8px; padding: 15px 25px; }
+  .toc a { color: #1565c0; text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .out { background: #f3e5f5; border: 1px solid #ce93d8; border-radius: 8px; padding: 10px 15px; font-family: Consolas, monospace; font-size: 0.85em; white-space: pre-wrap; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:0.75em; color:#fff; margin-left:6px; vertical-align:middle;}
+  .b-lab1 { background:#1565c0; }
+  .b-lab2 { background:#6a1b9a; }
+  .b-both { background:#00695c; }
+  .hrx { border:none; border-top:1px dashed #b0bec5; margin:36px 0; }
+</style>
+</head>
+<body>
+
+<h1>CISC7204 Assignment 01 复习资料<br><small>Module 04 · 模型开发（Model Development）—— 汽车价格 + 笔记本价格</small></h1>
+
+<p style="background:#f0f7ff;border:1px solid #90caf9;border-radius:8px;padding:12px 18px;">
+本资料基于两个 Lab 源码整理：<br>
+<span class="badge b-lab1">Lab01</span> 汽车价格模型开发（AutomobileEDA.csv，201 行）<br>
+<span class="badge b-lab2">Lab02</span> 笔记本价格模型开发（laptop_pricing_dataset_mod2.csv，238 行）<br>
+所有代码示例均直接取自源文件，可直接默写、对比。
+</p>
+
+<div class="toc">
+<b>📋 目录</b>
+<ol>
+  <li><a href="#env">环境准备与导入库</a></li>
+  <li><a href="#slr">简单线性回归：LinearRegression</a></li>
+  <li><a href="#mlr">多元线性回归：多特征拟合</a></li>
+  <li><a href="#eval-viz">模型评估可视化：regplot / residplot / distplot</a></li>
+  <li><a href="#poly">多项式回归：polyfit / poly1d / PolynomialFeatures</a></li>
+  <li><a href="#pipeline">Pipeline：标准化 + 多项式 + 线性回归</a></li>
+  <li><a href="#metrics">模型评估指标：R² 与 MSE</a></li>
+  <li><a href="#decision">预测与决策：如何选最佳模型</a></li>
+  <li><a href="#compare">两个 Lab 结果对比速查表</a></li>
+  <li><a href="#faq">常见问题与易错点（考前必看）</a></li>
+  <li><a href="#flow">核心流程总结</a></li>
+</ol>
+</div>
+
+<!-- ================================================== -->
+<h2 id="env">1. 环境准备与导入库</h2>
+
+<div class="func">
+<h3>import pandas / numpy / matplotlib / seaborn / sklearn</h3>
+<p><b>作用</b>：模型开发必须的库。pandas 管数据，numpy 做数学与多项式，sklearn 提供线性回归、多项式特征、Pipeline、评估指标。</p>
+<p><b>例子（Lab02 导入）</b>：</p>
+<pre><code>import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import StandardScaler, PolynomialFeatures
+from sklearn.pipeline import Pipeline
+from sklearn.metrics import mean_squared_error, r2_score
+import warnings
+warnings.filterwarnings("ignore", category=UserWarning)
+%matplotlib inline</code></pre>
+<p><b>例子（Lab01 导入）</b>：</p>
+<pre><code>import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import mean_squared_error
+from sklearn.metrics import r2_score
+import seaborn as sns
+%matplotlib inline</code></pre>
+<div class="tip">💡 <b>记忆点</b>：<code>LinearRegression</code> 来自 <code>sklearn.linear_model</code>；<code>PolynomialFeatures</code>、<code>StandardScaler</code> 来自 <code>sklearn.preprocessing</code>；<code>Pipeline</code> 来自 <code>sklearn.pipeline</code>；<code>mean_squared_error</code>、<code>r2_score</code> 来自 <code>sklearn.metrics</code>。</div>
+</div>
+
+<!-- ================================================== -->
+<h2 id="slr">2. 简单线性回归：LinearRegression</h2>
+
+<div class="func">
+<h3>lm = LinearRegression()</h3>
+<p><b>作用</b>：创建一个线性回归对象，之后用 <code>fit()</code> 训练、<code>predict()</code> 预测。</p>
+<p><b>例子（Lab01）</b>：</p>
+<pre><code>lm = LinearRegression()
+lm</code></pre>
+<p><b>例子（Lab02 Task 1）</b>：</p>
+<pre><code>lm = LinearRegression()
+X = df[['CPU_frequency']]
+Y = df['Price']
+lm.fit(X,Y)
+Yhat=lm.predict(X)</code></pre>
+</div>
+
+<div class="func">
+<h3>lm.fit(X, Y)</h3>
+<p><b>作用</b>：训练模型，找出线性函数 <code>Yhat = a + bX</code> 中的截距 a 和斜率 b。</p>
+<ul>
+  <li><code>X</code>：自变量，<b>必须是二维</b>，例如 <code>df[['highway-mpg']]</code> 或 <code>df[['CPU_frequency']]</code></li>
+  <li><code>Y</code>：因变量，通常是一维 Series，例如 <code>df['price']</code></li>
+</ul>
+<p><b>例子（Lab01：用 highway-mpg 预测 price）</b>：</p>
+<pre><code>X = df[['highway-mpg']]
+Y = df['price']
+lm.fit(X,Y)</code></pre>
+<p><b>例子（Lab01 Question 1b：用 engine-size 预测 price）</b>：</p>
+<pre><code>x = df[['engine-size']]
+y = df['price']
+lm1.fit(x,y)</code></pre>
+<p><b>例子（Lab02 Task 1：用 CPU_frequency 预测 Price）</b>：</p>
+<pre><code>lm.fit(X,Y)</code></pre>
+<div class="warn">⚠️ <b>易错</b>：<code>fit</code> 的第一个参数必须是二维 DataFrame 子集（两个方括号），不能是 Series（一个方括号）。</div>
+</div>
+
+<div class="func">
+<h3>lm.predict(X)</h3>
+<p><b>作用</b>：用训练好的模型对输入 X 进行预测，返回预测值数组。</p>
+<p><b>例子（Lab01）</b>：</p>
+<pre><code>Yhat=lm.predict(X)
+Yhat[0:5]</code></pre>
+<p class="out">array([16236.50464347, 16236.50464347, 17058.23802179, 13771.3045085 , 20345.17153508])</p>
+<p><b>例子（Lab02 Task 1）</b>：</p>
+<pre><code>Yhat=lm.predict(X)</code></pre>
+</div>
+
+<div class="func">
+<h3>lm.intercept_ / lm.coef_</h3>
+<p><b>作用</b>：查看训练后的<b>截距 a</b> 和<b>斜率 b</b>。</p>
+<ul>
+  <li><code>lm.intercept_</code>：截距 a，即 X=0 时的 Y 值</li>
+  <li><code>lm.coef_</code>：斜率 b，即 X 每增加 1 单位，Y 变化多少</li>
+</ul>
+<p><b>例子（Lab01：highway-mpg 模型）</b>：</p>
+<pre><code>lm.intercept_
+lm.coef_</code></pre>
+<p class="out">np.float64(38423.305858157386)
+array([-821.73337832])</p>
+<p><b>最终模型</b>：<b>Price</b> = 38423.31 - 821.73 × <b>highway-mpg</b></p>
+<p><b>例子（Lab01 Question 1c：engine-size 模型）</b>：</p>
+<pre><code>lm1.coef_
+lm1.intercept_</code></pre>
+<p class="out">array([166.86001569])
+np.float64(-7963.338906281049)</p>
+<p><b>最终模型</b>：Price = -7963.34 + 166.86 × df['engine-size']</p>
+<div class="tip">💡 <b>记忆点</b>：<code>intercept_</code> 是 a，<code>coef_</code> 是 b。多元回归时 <code>coef_</code> 是数组，每个元素对应一个特征。</div>
+</div>
+
+<!-- ================================================== -->
+<h2 id="mlr">3. 多元线性回归：多特征拟合</h2>
+
+<div class="func">
+<h3>Z = df[[特征1, 特征2, ...]]；lm.fit(Z, Y)</h3>
+<p><b>作用</b>：用多个自变量预测一个因变量。公式：<code>Yhat = a + b1X1 + b2X2 + b3X3 + b4X4</code>。</p>
+<p><b>例子（Lab01：用 horsepower, curb-weight, engine-size, highway-mpg 预测 price）</b>：</p>
+<pre><code>Z = df[['horsepower', 'curb-weight', 'engine-size', 'highway-mpg']]
+lm.fit(Z, df['price'])
+lm.intercept_
+lm.coef_</code></pre>
+<p class="out">np.float64(-15806.624626329227)
+array([53.49574423,  4.70770099, 81.53026382, 36.05748882])</p>
+<p><b>最终模型</b>：Price = -15678.74 + 52.66×horsepower + 4.70×curb-weight + 81.96×engine-size + 33.58×highway-mpg</p>
+<p><b>例子（Lab01 Question 2a：用 normalized-losses 和 highway-mpg 预测 price）</b>：</p>
+<pre><code>lm2 = LinearRegression()
+W = df[["normalized-losses","highway-mpg"]]
+lm2.fit(W,df['price'])
+lm2.coef_</code></pre>
+<p class="out">array([   1.49789586, -820.45434016])</p>
+<p><b>例子（Lab02 Task 2：用 7 个特征预测 Price）</b>：</p>
+<pre><code>lm1 = LinearRegression()
+Z = df[['CPU_frequency','RAM_GB','Storage_GB_SSD','CPU_core','OS','GPU','Category']]
+lm1.fit(Z,Y)
+Y_hat = lm1.predict(Z)</code></pre>
+<div class="tip">💡 <b>考试重点</b>：多元线性回归通常比简单线性回归 R² 更高、MSE 更低；但也不是变量越多越好，可能引入噪声。</div>
+</div>
+
+<!-- ================================================== -->
+<h2 id="eval-viz">4. 模型评估可视化：regplot / residplot / distplot</h2>
+
+<div class="func">
+<h3>sns.regplot(x=..., y=..., data=df)</h3>
+<p><b>作用</b>：画散点图 + 线性拟合线，用于简单线性回归的拟合效果可视化。</p>
+<p><b>例子（Lab01）</b>：</p>
+<pre><code>width = 12
+height = 10
+plt.figure(figsize=(width, height))
+sns.regplot(x="highway-mpg", y="price", data=df)
+plt.ylim(0,)
+plt.show()</code></pre>
+<p><b>例子（Lab01：peak-rpm 对比）</b>：</p>
+<pre><code>plt.figure(figsize=(width, height))
+sns.regplot(x="peak-rpm", y="price", data=df)
+plt.ylim(0,)
+plt.show()</code></pre>
+<div class="tip">💡 <b>看图判断</b>：点越贴近拟合线，线性模型越合适；点很散 → 线性模型可能不合适。</div>
+</div>
+
+<div class="func">
+<h3>sns.residplot(x=..., y=...)</h3>
+<p><b>作用</b>：画残差图。残差 = 实际值 - 预测值。若残差随机分布在 x 轴附近，说明线性模型合适。</p>
+<p><b>例子（Lab01）</b>：</p>
+<pre><code>width = 12
+height = 10
+plt.figure(figsize=(width, height))
+sns.residplot(x=df['highway-mpg'], y=df['price'])
+plt.show()</code></pre>
+<div class="warn">⚠️ 如果残差图有规律（如曲线），说明可能需要非线性/多项式模型。</div>
+</div>
+
+<div class="func">
+<h3>sns.distplot(actual, hist=False, color="r", label="Actual Value") / sns.distplot(Y_hat, ...)</h3>
+<p><b>作用</b>：比较实际值和预测值的分布。两个分布越重叠，模型拟合越好。</p>
+<p><b>例子（Lab01：多元线性回归拟合值 vs 实际值）</b>：</p>
+<pre><code>Y_hat = lm.predict(Z)
+
+plt.figure(figsize=(width, height))
+ax1 = sns.distplot(df['price'], hist=False, color="r", label="Actual Value")
+sns.distplot(Y_hat, hist=False, color="b", label="Fitted Values" , ax=ax1)
+
+plt.title('Actual vs Fitted Values for Price')
+plt.xlabel('Price (in dollars)')
+plt.ylabel('Proportion of Cars')
+plt.show()
+plt.close()</code></pre>
+<p><b>例子（Lab02 Task 1：单变量 CPU_frequency）</b>：</p>
+<pre><code>ax1 = sns.distplot(df['Price'], hist=False, color="r", label="Actual Value")
+sns.distplot(Yhat, hist=False, color="b", label="Fitted Values" , ax=ax1)
+plt.title('Actual vs Fitted Values for Price')
+plt.xlabel('Price')
+plt.ylabel('Proportion of laptops')
+plt.legend(['Actual Value', 'Predicted Value'])
+plt.show()</code></pre>
+<p><b>例子（Lab02 Task 2：多元线性回归）</b>：</p>
+<pre><code>ax1 = sns.distplot(df['Price'], hist=False, color="r", label="Actual Value")
+sns.distplot(Y_hat, hist=False, color="b", label="Fitted Values" , ax=ax1)
+plt.title('Actual vs Fitted Values for Price')
+plt.xlabel('Price')
+plt.ylabel('Proportion of laptops')
+plt.show()</code></pre>
+<div class="warn">⚠️ <b>版本注意</b>：<code>sns.distplot</code> 在新版 seaborn 中已弃用，会报警告。考试如果写新代码，可以用 <code>sns.histplot(..., kde=True, stat="density")</code> 或 <code>sns.kdeplot</code>，但 Lab 源码用的是 <code>distplot</code>。</div>
+</div>
+
+<!-- ================================================== -->
+<h2 id="poly">5. 多项式回归：polyfit / poly1d / PolynomialFeatures</h2>
+
+<div class="func">
+<h3>np.polyfit(x, y, degree)</h3>
+<p><b>作用</b>：对单变量 x 和 y 做多项式拟合，返回多项式系数（从最高次到最低次）。</p>
+<ul>
+  <li><code>degree=1</code>：一次（线性）</li>
+  <li><code>degree=3</code>：三次（cubic）</li>
+  <li><code>degree=5</code>：五次</li>
+  <li><code>degree=11</code>：十一次（高阶，容易过拟合）</li>
+</ul>
+<p><b>例子（Lab01：highway-mpg 三次多项式）</b>：</p>
+<pre><code># Here we use a polynomial of the 3rd order (cubic) 
+f = np.polyfit(x, y, 3)
+p = np.poly1d(f)
+print(p)</code></pre>
+<p class="out">        3         2
+-1.557 x + 204.8 x - 8965 x + 1.379e+05</p>
+<p><b>例子（Lab01 Question 4：十一次多项式）</b>：</p>
+<pre><code>f1 = np.polyfit(x, y, 11)
+p1 = np.poly1d(f1)
+print(p1)
+PlotPolly(p1,x,y, 'Highway MPG')</code></pre>
+<p><b>例子（Lab02 Task 3：CPU_frequency 的 1、3、5 次多项式）</b>：</p>
+<pre><code>X_series = pd.to_numeric(df["CPU_frequency"], errors="coerce")
+Y_series = pd.to_numeric(df["Price"], errors="coerce")
+valid_mask = ~(np.isnan(X_series) | np.isnan(Y_series))
+X = X_series[valid_mask].to_numpy().flatten()
+Y = Y_series[valid_mask].to_numpy().flatten()
+
+f1 = np.polyfit(X, Y, 1)
+p1 = np.poly1d(f1)
+
+f3 = np.polyfit(X, Y, 3)
+p3 = np.poly1d(f3)
+
+f5 = np.polyfit(X, Y, 5)
+p5 = np.poly1d(f5)</code></pre>
+</div>
+
+<div class="func">
+<h3>np.poly1d(f)</h3>
+<p><b>作用</b>：把 <code>polyfit</code> 返回的系数转成一个“多项式函数”，可以直接调用 <code>p(x)</code> 求值。</p>
+<pre><code>p = np.poly1d(f)
+print(p)
+p(x)</code></pre>
+</div>
+
+<div class="func">
+<h3>PlotPolly 自定义函数（Lab01/Lab02）</h3>
+<p><b>作用</b>：把多项式拟合曲线画在原始数据点上方，直观比较不同 degree 的拟合效果。</p>
+<p><b>Lab01 版本</b>：</p>
+<pre><code>def PlotPolly(model, independent_variable, dependent_variabble, Name):
+    x_new = np.linspace(15, 55, 100)
+    y_new = model(x_new)
+
+    plt.plot(independent_variable, dependent_variabble, '.', x_new, y_new, '-')
+    plt.title('Polynomial Fit with Matplotlib for Price ~ Length')
+    ax = plt.gca()
+    ax.set_facecolor((0.898, 0.898, 0.898))
+    fig = plt.gcf()
+    plt.xlabel(Name)
+    plt.ylabel('Price of Cars')
+    plt.show()
+    plt.close()</code></pre>
+<p><b>Lab02 版本</b>：</p>
+<pre><code>def PlotPolly(model, independent_variable, dependent_variabble, Name):
+    x_new = np.linspace(independent_variable.min(),independent_variable.max(),100)
+    y_new = model(x_new)
+
+    plt.plot(independent_variable, dependent_variabble, '.', x_new, y_new, '-')
+    plt.title(f'Polynomial Fit for Price ~ {Name}')
+    ax = plt.gca()
+    ax.set_facecolor((0.898, 0.898, 0.898))
+    fig = plt.gcf()
+    plt.xlabel(Name)
+    plt.ylabel('Price of laptops')</code></pre>
+<p><b>调用示例（Lab01）</b>：</p>
+<pre><code>PlotPolly(p, x, y, 'highway-mpg')</code></pre>
+<p><b>调用示例（Lab02 Task 3）</b>：</p>
+<pre><code>PlotPolly(p1, X, Y, 'CPU_frequency')
+PlotPolly(p3, X, Y, 'CPU_frequency')
+PlotPolly(p5, X, Y, 'CPU_frequency')</code></pre>
+</div>
+
+<div class="func">
+<h3>PolynomialFeatures(degree=2) / pr.fit_transform(Z)</h3>
+<p><b>作用</b>：对<b>多个特征</b>做多项式特征生成。比如 degree=2 时，会自动生成 X1²、X2²、X1X2 等组合特征。</p>
+<ul>
+  <li><code>degree=2</code>：二次多项式特征</li>
+  <li><code>include_bias=False</code>：不生成常数列 1（通常和 LinearRegression 搭配时设为 False）</li>
+  <li><code>fit_transform(Z)</code>：先拟合再转换，返回新的特征矩阵</li>
+</ul>
+<p><b>例子（Lab01）</b>：</p>
+<pre><code>from sklearn.preprocessing import PolynomialFeatures
+
+pr = PolynomialFeatures(degree=2)
+pr
+
+Z_pr = pr.fit_transform(Z)
+
+Z.shape
+Z_pr.shape</code></pre>
+<p class="out">(201, 4)
+(201, 15)</p>
+<p><b>例子（Lab02 Pipeline 中）</b>：</p>
+<pre><code>Input=[('scale',StandardScaler()), ('polynomial', PolynomialFeatures(include_bias=False)), ('model',LinearRegression())]</code></pre>
+<div class="tip">💡 <b>维度变化</b>：4 个原始特征 → degree=2 后变成 15 个特征（含平方项和交叉项）。</div>
+</div>
+
+<!-- ================================================== -->
+<h2 id="pipeline">6. Pipeline：标准化 + 多项式 + 线性回归</h2>
+
+<div class="func">
+<h3>Pipeline(steps=[...])</h3>
+<p><b>作用</b>：把“数据标准化 → 多项式特征生成 → 线性回归”串成一条流水线，一次性完成 <code>fit</code> 和 <code>predict</code>，避免手动逐步处理。</p>
+<p><b>步骤列表格式</b>：<code>[('步骤名', 构造器()), ('步骤名', 构造器()), ...]</code></p>
+<p><b>例子（Lab01/Lab02 通用）</b>：</p>
+<pre><code>from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+
+Input=[('scale',StandardScaler()), ('polynomial', PolynomialFeatures(include_bias=False)), ('model',LinearRegression())]
+pipe=Pipeline(Input)
+pipe</code></pre>
+<p><b>训练与预测（Lab01）</b>：</p>
+<pre><code>Z = Z.astype(float)
+pipe.fit(Z,y)
+ypipe=pipe.predict(Z)
+ypipe[0:4]</code></pre>
+<p class="out">array([13102.74784201, 13102.74784201, 18225.54572197, 10390.29636555])</p>
+<p><b>例子（Lab01 Question 5：只标准化 + 线性回归）</b>：</p>
+<pre><code>Input=[('scale',StandardScaler()),('model',LinearRegression())]
+pipe=Pipeline(Input)
+pipe.fit(Z,y)
+ypipe=pipe.predict(Z)
+ypipe[0:10]</code></pre>
+<p><b>例子（Lab02 Task 4：完整 Pipeline）</b>：</p>
+<pre><code>Input=[('scale',StandardScaler()), ('polynomial', PolynomialFeatures(include_bias=False)), ('model',LinearRegression())]
+pipe=Pipeline(Input)
+Z = Z.astype(float)
+pipe.fit(Z,Y)
+ypipe=pipe.predict(Z)</code></pre>
+<div class="tip">💡 <b>为什么先 astype(float)</b>：<code>StandardScaler</code> 需要数值型输入，若列是 object 会报警告或出错。</div>
+</div>
+
+<!-- ================================================== -->
+<h2 id="metrics">7. 模型评估指标：R² 与 MSE</h2>
+
+<div class="func">
+<h3>lm.score(X, Y)</h3>
+<p><b>作用</b>：返回线性模型的 <b>R²（决定系数）</b>。R² 越接近 1，说明模型对数据的解释能力越强。</p>
+<p><b>例子（Lab01）</b>：</p>
+<pre><code>lm.fit(X, Y)
+print('The R-square is: ', lm.score(X, Y))</code></pre>
+<p class="out">The R-square is:  0.4965911884339175</p>
+<p><b>例子（Lab01 多元）</b>：</p>
+<pre><code>lm.fit(Z, df['price'])
+print('The R-square is: ', lm.score(Z, df['price']))</code></pre>
+<p class="out">The R-square is:  0.8093562806577457</p>
+<p><b>例子（Lab02 Task 1/2）</b>：</p>
+<pre><code>r2_score_slr = lm.score(X, Y)
+r2_score_mlr = lm1.score(Z, Y)</code></pre>
+</div>
+
+<div class="func">
+<h3>from sklearn.metrics import mean_squared_error, r2_score</h3>
+<p><b>作用</b>：</p>
+<ul>
+  <li><code>mean_squared_error(y_true, y_pred)</code>：均方误差，越小越好</li>
+  <li><code>r2_score(y_true, y_pred)</code>：决定系数，越大越好</li>
+</ul>
+<p><b>例子（Lab01）</b>：</p>
+<pre><code>from sklearn.metrics import mean_squared_error
+mse = mean_squared_error(df['price'], Yhat)
+print('The mean square error of price and predicted value is: ', mse)</code></pre>
+<p class="out">The mean square error of price and predicted value is:  31635042.944639895</p>
+<p><b>例子（Lab01 多项式）</b>：</p>
+<pre><code>from sklearn.metrics import r2_score
+r_squared = r2_score(y, p(x))
+print('The R-square value is: ', r_squared)
+mean_squared_error(df['price'], p(x))</code></pre>
+<p class="out">The R-square value is:  0.6741946663906517
+20474146.42636122</p>
+<p><b>例子（Lab02 Task 3：比较 1/3/5 次多项式）</b>：</p>
+<pre><code>r_squared_1 = r2_score(Y, p1(X))
+print('The R-square value for 1st degree polynomial is: ', r_squared_1)
+print('The MSE value for 1st degree polynomial is: ', mean_squared_error(Y,p1(X)))
+
+r_squared_3 = r2_score(Y, p3(X))
+print('The R-square value for 3rd degree polynomial is: ', r_squared_3)
+print('The MSE value for 3rd degree polynomial is: ', mean_squared_error(Y,p3(X)))
+
+r_squared_5 = r2_score(Y, p5(X))
+print('The R-square value for 5th degree polynomial is: ', r_squared_5)
+print('The MSE value for 5th degree polynomial is: ', mean_squared_error(Y,p5(X)))</code></pre>
+<p class="out">The R-square value for 1st degree polynomial is:  0.1344436321024326
+The MSE value for 1st degree polynomial is:  284583.4405868629
+The R-square value for 3rd degree polynomial is:  0.26692640796531064
+The MSE value for 3rd degree polynomial is:  241024.86303848785
+The R-square value for 5th degree polynomial is:  0.3030822706442341
+The MSE value for 5th degree polynomial is:  229137.29548058633</p>
+<p><b>例子（Lab02 Task 4：Pipeline 评估）</b>：</p>
+<pre><code>print('MSE for multi-variable polynomial pipeline is: ', mean_squared_error(Y, ypipe))
+print('R^2 for multi-variable polynomial pipeline is: ', r2_score(Y, ypipe))</code></pre>
+<p class="out">MSE for multi-variable polynomial pipeline is:  120595.86128028372
+R^2 for multi-variable polynomial pipeline is:  0.6332094535859658</p>
+</div>
+
+<!-- ================================================== -->
+<h2 id="decision">8. 预测与决策：如何选最佳模型</h2>
+
+<div class="func">
+<h3>Prediction：用训练好的模型预测新输入</h3>
+<p><b>例子（Lab01 最后）</b>：</p>
+<pre><code>import matplotlib.pyplot as plt
+import numpy as np
+%matplotlib inline
+
+new_input=np.arange(1, 100, 1).reshape(-1, 1)
+lm.fit(X, Y)
+yhat=lm.predict(new_input)
+yhat[0:5]</code></pre>
+<p class="out">array([37601.57247984, 36779.83910151, 35958.10572319, 35136.37234487, 34314.63896655])</p>
+<pre><code>plt.plot(new_input, yhat)
+plt.show()</code></pre>
+</div>
+
+<div class="note">
+<b>决策规则（考试必背）</b>：
+<ul>
+  <li><b>R² 越大越好</b>：说明模型解释了多少比例的价格变化。</li>
+  <li><b>MSE 越小越好</b>：说明预测误差越小。</li>
+  <li>同时看 R² 和 MSE，不能只看一个。</li>
+  <li>通常：<b>多元线性回归（MLR）> 简单线性回归（SLR）</b>；如果加入多项式特征，可能进一步提升。</li>
+  <li>但多项式阶数太高（如 11 阶）容易<b>过拟合</b>，训练集表现好，测试集未必好。</li>
+</ul>
+</div>
+
+<!-- ================================================== -->
+<h2 id="compare">9. 两个 Lab 结果对比速查表</h2>
+
+<table>
+<tr><th>模型</th><th>Lab01 汽车（price）</th><th>Lab02 笔记本（Price）</th></tr>
+<tr>
+  <td><b>简单线性回归</b></td>
+  <td>highway-mpg：R² ≈ 0.4966，MSE ≈ 3.16×10⁷</td>
+  <td>CPU_frequency：R² ≈ 0.1344，MSE ≈ 284583</td>
+</tr>
+<tr>
+  <td><b>多元线性回归</b></td>
+  <td>horsepower, curb-weight, engine-size, highway-mpg：R² ≈ 0.809，MSE ≈ 1.2×10⁷</td>
+  <td>CPU_frequency, RAM_GB, Storage_GB_SSD, CPU_core, OS, GPU, Category：R² ≈ 0.508，MSE ≈ 161680</td>
+</tr>
+<tr>
+  <td><b>多项式回归（单变量）</b></td>
+  <td>highway-mpg 三次：R² ≈ 0.674，MSE ≈ 2.05×10⁷</td>
+  <td>CPU_frequency 1/3/5 次：R² ≈ 0.134 / 0.267 / 0.303</td>
+</tr>
+<tr>
+  <td><b>Pipeline（标准化+多项式+线性）</b></td>
+  <td>多特征 Pipeline 示例</td>
+  <td>R² ≈ 0.633，MSE ≈ 120595</td>
+</tr>
+</table>
+
+<div class="tip">
+💡 <b>结论速记</b>：
+<ul>
+  <li>Lab01：<b>多元线性回归最好</b>（R² 最高、MSE 最低）。</li>
+  <li>Lab02：<b>多变量 + 多项式 Pipeline 最好</b>，R² 从 0.134 提升到 0.633。</li>
+  <li>多项式阶数增加，R² 一般会上升，但要注意过拟合。</li>
+</ul>
+</div>
+
+<!-- ================================================== -->
+<h2 id="faq">10. 常见问题与易错点（考前必看）</h2>
+<div class="note">
+<ol>
+<li><b>fit 的 X 必须是二维</b>：<code>df[['column']]</code> 而不是 <code>df['column']</code>。</li>
+<li><b>intercept_ 是 a，coef_ 是 b</b>；多元时 coef_ 是数组。</li>
+<li><b>polyfit 的 x、y 要是一维数组</b>：用 <code>.to_numpy().flatten()</code> 转换。</li>
+<li><b>poly1d 把系数变成函数</b>：<code>p = np.poly1d(f)</code>，然后 <code>p(x)</code> 求预测值。</li>
+<li><b>PolynomialFeatures 的 degree 决定特征数量</b>：degree=2 时，4 个特征变成 15 个。</li>
+<li><b>Pipeline 中 StandardScaler 需要 float</b>：记得 <code>Z = Z.astype(float)</code>。</li>
+<li><b>mean_squared_error 参数顺序</b>：<code>mean_squared_error(真实值, 预测值)</code>。</li>
+<li><b>r2_score 参数顺序</b>：<code>r2_score(真实值, 预测值)</code>。</li>
+<li><b>lm.score(X, Y)</b> 返回的是 R²，不是 MSE。</li>
+<li><b>sns.distplot 已弃用</b>：新版会报警告，但 Lab 里仍在使用；考试可按 Lab 代码写。</li>
+<li><b>R² 与 MSE 方向相反</b>：R² 越大越好，MSE 越小越好。</li>
+<li><b>不要盲目增加多项式阶数</b>：高阶多项式可能过拟合，训练集 R² 高但泛化差。</li>
+<li><b>数据清洗不能忘</b>：Lab02 中用 <code>pd.to_numeric(..., errors='coerce')</code> 处理 object 列。</li>
+<li><b>残差图</b>：若残差随机分布，线性模型合适；若有规律，考虑非线性模型。</li>
+</ol>
+</div>
+
+<!-- ================================================== -->
+<h2 id="flow">11. 核心流程总结</h2>
+<pre><code># ========== Module 04 模型开发完整套路 ==========
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import StandardScaler, PolynomialFeatures
+from sklearn.pipeline import Pipeline
+from sklearn.metrics import mean_squared_error, r2_score
+
+# ① 数据准备
+df = pd.read_csv(filepath)
+# 必要时 pd.to_numeric、astype(float)、表头修复
+
+# ② 简单线性回归
+lm = LinearRegression()
+X = df[['CPU_frequency']]
+Y = df['Price']
+lm.fit(X, Y)
+Yhat = lm.predict(X)
+print(lm.intercept_, lm.coef_)
+print('R2:', lm.score(X, Y))
+print('MSE:', mean_squared_error(Y, Yhat))
+
+# ③ 多元线性回归
+Z = df[['CPU_frequency','RAM_GB','Storage_GB_SSD','CPU_core','OS','GPU','Category']]
+lm1 = LinearRegression()
+lm1.fit(Z, Y)
+Y_hat = lm1.predict(Z)
+print('R2:', lm1.score(Z, Y))
+print('MSE:', mean_squared_error(Y, Y_hat))
+
+# ④ 多项式回归（单变量）
+X = pd.to_numeric(df['CPU_frequency'], errors='coerce').to_numpy().flatten()
+Y = pd.to_numeric(df['Price'], errors='coerce').to_numpy().flatten()
+f1 = np.polyfit(X, Y, 1); p1 = np.poly1d(f1)
+f3 = np.polyfit(X, Y, 3); p3 = np.poly1d(f3)
+f5 = np.polyfit(X, Y, 5); p5 = np.poly1d(f5)
+print('Poly1 R2:', r2_score(Y, p1(X)), 'MSE:', mean_squared_error(Y, p1(X)))
+print('Poly3 R2:', r2_score(Y, p3(X)), 'MSE:', mean_squared_error(Y, p3(X)))
+print('Poly5 R2:', r2_score(Y, p5(X)), 'MSE:', mean_squared_error(Y, p5(X)))
+
+# ⑤ Pipeline（标准化 + 多项式 + 线性回归）
+Input=[('scale',StandardScaler()), ('polynomial', PolynomialFeatures(include_bias=False)), ('model',LinearRegression())]
+pipe = Pipeline(Input)
+Z = Z.astype(float)
+pipe.fit(Z, Y)
+ypipe = pipe.predict(Z)
+print('Pipeline R2:', r2_score(Y, ypipe))
+print('Pipeline MSE:', mean_squared_error(Y, ypipe))
+
+# ⑥ 可视化
+sns.regplot(x="highway-mpg", y="price", data=df)
+sns.residplot(x=df['highway-mpg'], y=df['price'])
+sns.distplot(df['Price'], hist=False, color="r", label="Actual Value")
+sns.distplot(Y_hat, hist=False, color="b", label="Fitted Values")</code></pre>
+
+<p style="text-align:center; color:#78909c; margin-top:50px;">
+— 复习资料完 —<br>
+CISC7204 Assgn01 · Module 04 Lab01（Automobile Model Development）&amp; Lab02（Laptops Pricing Model Development）
+</p>
+
+</body>
+</html>

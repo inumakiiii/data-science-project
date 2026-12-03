@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>CISC7204 Assgn01 Module 03 复习资料 - 探索性数据分析 EDA</title>
+<style>
+  body { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; max-width: 980px; margin: 0 auto; padding: 30px; color: #2c3e50; line-height: 1.7; }
+  h1 { color: #0d47a1; border-bottom: 3px solid #0d47a1; padding-bottom: 8px; }
+  h2 { color: #1565c0; border-left: 5px solid #1565c0; padding-left: 10px; margin-top: 42px; }
+  h3 { color: #1e88e5; }
+  .func { background: #f5f9ff; border: 1px solid #bbdefb; border-radius: 8px; padding: 15px 20px; margin: 20px 0; }
+  .func h3 { margin-top: 0; color: #0d47a1; font-family: Consolas, monospace; }
+  code { background: #eceff1; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; color: #c62828; font-size: 0.95em; }
+  pre { background: #263238; color: #eceff1; padding: 15px; border-radius: 8px; overflow-x: auto; font-family: Consolas, monospace; font-size: 0.9em; line-height: 1.55; }
+  pre code { background: none; color: #a5d6a7; padding: 0; }
+  .note { background: #fff8e1; border-left: 5px solid #ffc107; padding: 10px 15px; border-radius: 0 8px 8px 0; margin: 15px 0; }
+  .tip { background: #e8f5e9; border-left: 5px solid #43a047; padding: 10px 15px; border-radius: 0 8px 8px 0; margin: 15px 0; }
+  .warn { background: #ffebee; border-left: 5px solid #e53935; padding: 10px 15px; border-radius: 0 8px 8px 0; margin: 15px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+  th, td { border: 1px solid #90a4ae; padding: 8px 12px; text-align: left; }
+  th { background: #1565c0; color: white; }
+  tr:nth-child(even) { background: #f5f9ff; }
+  .toc { background: #f0f7ff; border: 1px solid #90caf9; border-radius: 8px; padding: 15px 25px; }
+  .toc a { color: #1565c0; text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .out { background: #f3e5f5; border: 1px solid #ce93d8; border-radius: 8px; padding: 10px 15px; font-family: Consolas, monospace; font-size: 0.85em; white-space: pre-wrap; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:0.75em; color:#fff; margin-left:6px; vertical-align:middle;}
+  .b-lab1 { background:#1565c0; }
+  .b-lab2 { background:#6a1b9a; }
+  .b-both { background:#00695c; }
+  .hrx { border:none; border-top:1px dashed #b0bec5; margin:36px 0; }
+</style>
+</head>
+<body>
+
+<h1>CISC7204 Assignment 01 复习资料<br><small>Module 03 · 探索性数据分析 EDA（Automobile 汽车数据 + Laptops Pricing 笔记本数据）</small></h1>
+
+<p style="background:#f0f7ff;border:1px solid #90caf9;border-radius:8px;padding:12px 18px;">
+本资料基于两个 Lab 源码整理：<br>
+<span class="badge b-lab1">Lab01</span> 汽车数据 EDA（AutomobileEDA.csv，29 列，201 行）<br>
+<span class="badge b-lab2">Lab02</span> 笔记本价格数据 EDA（laptop_pricing_dataset_mod2.csv，238 行）<br>
+所有代码示例均直接取自源文件，可直接默写。
+</p>
+
+<div class="toc">
+<b>📋 目录</b>
+<ol>
+  <li><a href="#env">环境准备与导入库</a></li>
+  <li><a href="#read">读取数据：pd.read_csv() / 表头修复</a></li>
+  <li><a href="#profile">数据概况：head / dtypes / describe / info</a></li>
+  <li><a href="#regplot">连续变量可视化：sns.regplot()</a></li>
+  <li><a href="#boxplot">分类变量可视化：sns.boxplot()</a></li>
+  <li><a href="#groupby">分组统计：groupby()</a></li>
+  <li><a href="#pivot">透视表：pivot()</a></li>
+  <li><a href="#pcolor">热力图可视化：pcolor()</a></li>
+  <li><a href="#corr">相关性矩阵：df.corr()</a></li>
+  <li><a href="#pearson">皮尔逊相关系数与 P 值：stats.pearsonr()</a></li>
+  <li><a href="#clean">数据清洗与辅助函数</a></li>
+  <li><a href="#faq">常见问题与易错点（考前必看）</a></li>
+  <li><a href="#flow">核心流程总结</a></li>
+</ol>
+</div>
+
+<!-- ================================================== -->
+<h2 id="env">1. 环境准备与导入库</h2>
+
+<div class="func">
+<h3>import pandas as pd / numpy / matplotlib / seaborn</h3>
+<p><b>作用</b>：EDA 必须的四大库。<code>pandas</code> 管数据，<code>numpy</code> 做数学运算，<code>seaborn</code> 画统计图，<code>matplotlib</code> 提供底层绘图与画布控制。</p>
+<p><b>例子（Lab01）</b>：</p>
+<pre><code>import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+%matplotlib inline</code></pre>
+<p><b>例子（Lab02）</b>：</p>
+<pre><code>import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from scipy import stats
+%matplotlib inline</code></pre>
+<div class="tip">💡 <b>记忆点</b>：<code>%matplotlib inline</code> 是 Jupyter 魔法命令，让图形直接显示在 Notebook 里。Lab02 还额外装了 seaborn：<code>import piplite; await piplite.install('seaborn')</code>。</div>
+</div>
+
+<div class="func">
+<h3>from scipy import stats</h3>
+<p><b>作用</b>：导入 scipy 的统计模块，用于计算 <b>皮尔逊相关系数</b> 和 <b>P 值</b>（<code>stats.pearsonr()</code>）。</p>
+<pre><code>from scipy import stats</code></pre>
+</div>
+
+<!-- ================================================== -->
+<h2 id="read">2. 读取数据：pd.read_csv() / 表头修复</h2>
+
+<div class="func">
+<h3>pd.read_csv(filepath) <span class="badge b-lab1">Lab01</span></h3>
+<p><b>作用</b>：把 CSV 文件读成 DataFrame。汽车数据文件本身就带表头，直接读即可。</p>
+<pre><code>path = 'https://cf-courses-data.s3.us.cloud-object-storage.appdomain.cloud/IBMDeveloperSkillsNetwork-DA0101EN-SkillsNetwork/labs/Data%20files/automobileEDA.csv'
+df = pd.read_csv(path)
+df.head()</code></pre>
+</div>
+
+<div class="func">
+<h3>pd.read_csv(file_name, header=0) <span class="badge b-lab2">Lab02</span></h3>
+<p><b>作用</b>：<code>header=0</code> 表示第 0 行作为列名。</p>
+<pre><code>df = pd.read_csv(file_name, header=0)</code></pre>
+</div>
+
+<div class="func">
+<h3>表头修复三件套：iloc / drop / reset_index <span class="badge b-lab2">Lab02</span></h3>
+<p><b>作用</b>：Lab02 的数据第一行其实是列名（被读成了数据行），需要用下面三步把它"提"出来当表头。</p>
+<ul>
+  <li><code>df.iloc[0].tolist()</code>：取第 0 行，转成 Python 列表（即真正的列名）</li>
+  <li><code>df.drop(0)</code>：删掉第 0 行（它已经变成列名了）</li>
+  <li><code>df.columns = new_headers</code>：把新列名赋给 DataFrame</li>
+  <li><code>df.reset_index(drop=True)</code>：重置行索引为 0,1,2...，<code>drop=True</code> 表示不保留旧索引列</li>
+</ul>
+<pre><code>new_headers = df.iloc[0].tolist()
+df = df.drop(0)
+df.columns = new_headers
+df = df.reset_index(drop=True)
+df.head()</code></pre>
+<div class="warn">⚠️ <b>易错</b>：<code>reset_index(drop=True)</code> 不加 <code>drop=True</code> 会多出一列旧的 index。</div>
+</div>
+
+<!-- ================================================== -->
+<h2 id="profile">3. 数据概况：head / dtypes / describe / info</h2>
+
+<div class="func">
+<h3>df.head(n) / df.head(10)</h3>
+<p><b>作用</b>：查看前 n 行（默认 5 行），确认数据是否加载正确。</p>
+<pre><code>df.head()
+print(df.head(10))</code></pre>
+</div>
+
+<div class="func">
+<h3>df.dtypes / df['列名'].dtype <span class="badge b-both">两个 Lab</span></h3>
+<p><b>作用</b>：查看每列的数据类型。<b>object</b>=字符串，<b>int64</b>=整数，<b>float64</b>=浮点数。</p>
+<p><b>例子（Lab01 Question #1：peak-rpm 是什么类型？）</b>：</p>
+<pre><code># 列出所有列的数据类型
+print(df.dtypes)
+
+# 查看单列的类型
+df['peak-rpm'].dtype</code></pre>
+<p class="out">dtype('float64')</p>
+<div class="tip">💡 <b>考试重点</b>：发现"本该是数值的列却是 object"（如 price、Screen_Size_inch），说明该列含有非数字字符（如 "?"），需要后续清洗转换。</div>
+</div>
+
+<div class="func">
+<h3>df.describe() / df.describe(include=['object'])</h3>
+<p><b>作用</b>：返回统计摘要，<b>自动跳过 NaN</b>。</p>
+<ul>
+  <li><code>df.describe()</code>：默认<b>只统计数值列</b> → count / mean / std / min / 25% / 50% / 75% / max</li>
+  <li><code>df.describe(include=['object'])</code>：只统计文本列 → count / unique / top / freq</li>
+</ul>
+<p><b>例子（Lab02 Task 2）</b>：</p>
+<pre><code>print(df.describe())
+print(df.describe(include=['object']))</code></pre>
+<p class="out">              NaN  Screen_Size_inch  CPU_frequency  Weight_pounds        Price
+count  238.000000        238.000000     238.000000     238.000000   238.000000
+mean   118.500000         14.688655       0.813822       4.106221  1462.344538
+std     68.848868          1.166045       0.141860       1.078442   574.607699
+min      0.000000         12.000000       0.413793       1.786050   527.000000
+50%    118.500000         15.000000       0.862069       4.106221  1333.000000
+max    237.000000         17.300000       1.000000       7.938000  3810.000000
+
+       Manufacturer Category  GPU   OS CPU_core RAM_GB Storage_GB_SSD Price-binned
+count           238      238  238  238      238    238            238          238
+unique           11        5    3    2        3      5              2            3
+top            Dell        3    2    1        5      8            256          Low
+freq             71      154  136  224      123    184            219          160</p>
+<div class="tip">💡 <b>解读示例</b>：<code>CPU_frequency</code> 均值 0.8138、标准差 0.1419、最大 1.0；<code>Manufacturer</code> 有 11 个唯一品牌，Dell 出现 71 次（最多）。</div>
+</div>
+
+<div class="func">
+<h3>df.info()</h3>
+<p><b>作用</b>：打印行列总数、每列<b>非空值数量（Non-Null Count）</b>、数据类型、内存占用。<b>查缺失值最方便的工具</b>。</p>
+<pre><code>df.info()</code></pre>
+<div class="tip">💡 <b>判断缺失</b>：Non-Null Count &lt; 总行数 ⇨ 该列有缺失值。例如 Lab02 中 <code>Screen_Size_inch</code> 234 non-null（238 行中有 4 个缺失）。</div>
+</div>
+
+<!-- ================================================== -->
+<h2 id="regplot">4. 连续变量可视化：sns.regplot()</h2>
+
+<div class="func">
+<h3>sns.regplot(x="列名", y="目标列", data=df)</h3>
+<p><b>作用</b>：画<b>散点图 + 线性回归拟合线</b>，用来判断某个连续变量与目标变量之间是否有线性关系。</p>
+<p><b>参数说明</b>：</p>
+<ul>
+  <li><code>x</code>：自变量（横轴列名，字符串）</li>
+  <li><code>y</code>：因变量（纵轴，这里是 price / Price）</li>
+  <li><code>data</code>：DataFrame</li>
+</ul>
+<p><b>配套</b>：<code>plt.ylim(0,)</code> 把 y 轴从 0 开始显示，避免负价格；<code>plt.show()</code> 显示图形。</p>
+
+<p><b>① 正相关（Lab01：engine-size 越大，price 越高）</b>：</p>
+<pre><code>sns.regplot(x="engine-size", y="price", data=df)
+plt.ylim(0,)
+plt.show()</code></pre>
+<p><b>② 负相关（Lab01：highway-mpg 越高，price 越低）</b>：</p>
+<pre><code>sns.regplot(x="highway-mpg", y="price", data=df)
+plt.show()</code></pre>
+<p><b>③ 弱相关（Lab01：peak-rpm 几乎水平线，不是好预测变量）</b>：</p>
+<pre><code>sns.regplot(x="peak-rpm", y="price", data=df)
+plt.show()</code></pre>
+<p><b>④ 弱相关（Lab01 Question 3b：stroke 与 price）</b>：</p>
+<pre><code>sns.regplot(x = "stroke", y = "price", data = df)
+plt.show()</code></pre>
+
+<p><b>⑤ Lab02 三个连续变量（CPU 频率 / 屏幕尺寸 / 重量）</b>：</p>
+<pre><code># CPU_frequency 对 Price
+sns.regplot(x="CPU_frequency", y="Price", data=df)
+plt.ylim(0,)
+plt.show()
+
+# Screen_Size_inch 对 Price
+sns.regplot(x="Screen_Size_inch", y="Price", data=df)
+plt.ylim(0,)
+plt.show()
+
+# Weight_pounds 对 Price
+sns.regplot(x="Weight_pounds", y="Price", data=df)
+plt.ylim(0,)
+plt.show()</code></pre>
+<div class="tip">💡 <b>看图三招</b>：① 拟合线向右上 = 正相关；② 向右下 = 负相关；③ 接近水平 + 点很散 = 弱相关/不可靠。Lab01 结论：engine-size、horsepower、curb-weight 是最好的线性预测变量；peak-rpm、stroke 不是。</div>
+</div>
+
+<!-- ================================================== -->
+<h2 id="boxplot">5. 分类变量可视化：sns.boxplot()</h2>
+
+<div class="func">
+<h3>sns.boxplot(x="分类列", y="目标列", data=df)</h3>
+<p><b>作用</b>：用箱线图比较<b>不同类别</b>下目标变量的分布差异。如果不同类别的箱子重叠很少、位置差异明显，说明该分类变量是好的预测变量。</p>
+<p><b>读图要点</b>：箱体 = IQR（25%~75%），中间线 = 中位数，须线 = 范围，圆圈 = 离群点。</p>
+
+<p><b>Lab01 三个分类变量例子</b>：</p>
+<pre><code># 车身样式
+sns.boxplot(x="body-style", y="price", data=df)
+plt.show()
+
+# 发动机位置
+sns.boxplot(x="engine-location", y="price", data=df)
+plt.show()
+
+# 驱动方式
+sns.boxplot(x="drive-wheels", y="price", data=df)
+plt.show()</code></pre>
+<p class="out">结论：
+· body-style   → 各箱重叠严重，不是好预测变量
+· engine-location → 前/后置差异明显，但只有 3 辆后置车，样本偏斜，无法下结论
+· drive-wheels → rwd 明显最贵（约 19757），fwd 与 4wd 接近，是潜在好变量</p>
+
+<p><b>Lab02 六个分类变量例子</b>：</p>
+<pre><code>sns.boxplot(x="Category", y="Price", data=df);        plt.show()
+sns.boxplot(x="GPU", y="Price", data=df);             plt.show()
+sns.boxplot(x="OS", y="Price", data=df);              plt.show()
+sns.boxplot(x="CPU_core", y="Price", data=df);        plt.show()
+sns.boxplot(x="RAM_GB", y="Price", data=df);          plt.show()
+sns.boxplot(x="Storage_GB_SSD", y="Price", data=df);  plt.show()</code></pre>
+</div>
+
+<!-- ================================================== -->
+<h2 id="groupby">6. 分组统计：groupby()</h2>
+
+<div class="func">
+<h3>df[['列1','列2',...]].groupby(['列1',...], as_index=False).mean()</h3>
+<p><b>作用</b>：按一个或多个分类变量分组，对数值列求平均（也可 .sum() / .count() 等）。</p>
+<p><b>参数说明</b>：</p>
+<ul>
+  <li><code>groupby([...])</code>：分组依据的列名列表（多列=按组合分组）</li>
+  <li><code>as_index=False</code>：分组列变回<b>普通列</b>（不加则变成索引），后续做 pivot 通常需要这样</li>
+  <li><code>.mean()</code>：对每组求均值</li>
+</ul>
+
+<p><b>① 单列分组（Lab01：哪种驱动方式的车最贵？）</b>：</p>
+<pre><code>df_group_one = df[['drive-wheels','price']].groupby(['drive-wheels'], as_index=False).mean()
+df_group_one</code></pre>
+<p class="out">  drive-wheels         price
+0          4wd  10241.000000
+1          fwd   9244.779661
+2          rwd  19757.613333</p>
+
+<p><b>② 多列分组（Lab01：驱动方式 × 车身样式）</b>：</p>
+<pre><code>df_gptest = df[['drive-wheels','body-style','price']]
+grouped_test1 = df_gptest.groupby(['drive-wheels','body-style'], as_index=False).mean()
+grouped_test1</code></pre>
+
+<p><b>③ Lab01 Question 4：按 body-style 求平均价格</b>：</p>
+<pre><code>df_gptest2 = df[['body-style','price']]
+grouped_test_bodystyle = df_gptest2.groupby(['body-style'], as_index=False).mean()
+grouped_test_bodystyle</code></pre>
+<p class="out">    body-style         price
+0  convertible  21890.500000
+1      hardtop  22208.500000
+2    hatchback   9957.441176
+3        sedan  14459.755319
+4        wagon  12371.960000</p>
+
+<p><b>④ Lab02 Task 3：GPU × CPU_core 对 Price 求均值</b>：</p>
+<pre><code>df_gptest = df[['GPU','CPU_core','Price']]
+grouped_test1 = df_gptest.groupby(['GPU','CPU_core'], as_index=False).mean()
+print(grouped_test1)</code></pre>
+<p class="out">  GPU CPU_core        Price
+0   1        3   769.250000
+1   1        5   998.500000
+2   1        7  1167.941176
+3   2        3   785.076923
+4   2        5  1462.197674
+5   2        7  1744.621622
+6   3        3   784.000000
+7   3        5  1220.680000
+8   3        7  1945.097561</p>
+<div class="tip">💡 <b>解读</b>：GPU 等级越高、CPU 核心越多 → 价格越高。这是明显的有序关系。</div>
+</div>
+
+<!-- ================================================== -->
+<h2 id="pivot">7. 透视表：pivot()</h2>
+
+<div class="func">
+<h3>grouped_test1.pivot(index='行变量', columns='列变量')</h3>
+<p><b>作用</b>：把分组结果变成"Excel 式"的二维表格——一个变量做行，一个变量做列，单元格里是数值。</p>
+<p><b>参数说明</b>：<code>index</code> = 放在行上的变量；<code>columns</code> = 放在列上的变量；数值列自动成为表格内容。</p>
+
+<p><b>① Lab01：drive-wheels（行） × body-style（列）</b>：</p>
+<pre><code>grouped_pivot = grouped_test1.pivot(index='drive-wheels', columns='body-style')
+grouped_pivot</code></pre>
+<p class="out">                   price
+body-style   convertible  hardtop   hatchback       sedan       wagon
+drive-wheels
+4wd                  NaN      NaN  7603.00000  12647.333333  9095.75000
+fwd              11595.0  8249.00  8396.38776   9811.800000  9997.33333
+rwd              23949.6 24202.71 14337.77778  21711.833333 16994.22222</p>
+
+<p><b>② 用 fillna(0) 填充空白格</b>：</p>
+<pre><code>grouped_pivot = grouped_pivot.fillna(0)  # 缺失值填 0
+grouped_pivot</code></pre>
+
+<p><b>③ Lab02 Task 3：GPU（行） × CPU_core（列）</b>：</p>
+<pre><code>grouped_pivot = grouped_test1.pivot(index='GPU', columns='CPU_core')
+print(grouped_pivot)</code></pre>
+<p class="out">               Price
+CPU_core           3            5            7
+GPU
+1         769.250000   998.500000  1167.941176
+2         785.076923  1462.197674  1744.621622
+3         784.000000  1220.680000  1945.097561</p>
+<div class="warn">⚠️ <b>易错</b>：pivot 前必须确认分组结果里没有重复的 (行,列) 组合，否则会报错。用 <code>groupby(..., as_index=False)</code> 生成的聚合结果最安全。</div>
+</div>
+
+<!-- ================================================== -->
+<h2 id="pcolor">8. 热力图可视化：pcolor()</h2>
+
+<div class="func">
+<h3>fig, ax = plt.subplots() / ax.pcolor() / ax.set_xticklabels() / fig.colorbar()</h3>
+<p><b>作用</b>：把透视表画成热力图，用颜色深浅表示数值大小，直观看出哪个组合最贵。</p>
+<p><b>关键函数</b>：</p>
+<ul>
+  <li><code>fig, ax = plt.subplots()</code>：创建画布 fig 和坐标轴 ax，方便精细控制</li>
+  <li><code>ax.pcolor(grouped_pivot, cmap='RdBu')</code>：画伪彩色热力图，<code>cmap='RdBu'</code> 是"红-蓝"色系（红=高值，蓝=低值）</li>
+  <li><code>ax.set_xticks(np.arange(n)+0.5, minor=False)</code>：刻度放在格子<b>中心</b>（+0.5 偏移）</li>
+  <li><code>ax.set_xticklabels(row_labels, minor=False)</code> / <code>ax.set_yticklabels(col_labels, minor=False)</code>：给刻度贴标签</li>
+  <li><code>fig.colorbar(im)</code>：显示颜色条</li>
+</ul>
+
+<p><b>Lab01 简洁版（直接 pcolor）</b>：</p>
+<pre><code>plt.pcolor(grouped_pivot, cmap='RdBu')
+plt.colorbar()
+plt.show()</code></pre>
+
+<p><b>Lab01 完整版（带行列标签）</b>：</p>
+<pre><code>fig, ax = plt.subplots()
+im = ax.pcolor(grouped_pivot, cmap='RdBu')
+
+# label names
+row_labels = grouped_pivot.columns.levels[1]
+col_labels = grouped_pivot.index
+
+# move ticks and labels to the center
+ax.set_xticks(np.arange(grouped_pivot.shape[1]) + 0.5, minor=False)
+ax.set_yticks(np.arange(grouped_pivot.shape[0]) + 0.5, minor=False)
+
+# insert labels
+ax.set_xticklabels(row_labels, minor=False)
+ax.set_yticklabels(col_labels, minor=False)
+
+# rotate label if too long
+plt.xticks(rotation=90)
+
+fig.colorbar(im)
+plt.show()</code></pre>
+
+<p><b>Lab02 Task 3（GPU × CPU_core 热力图）</b>：</p>
+<pre><code>fig, ax = plt.subplots()
+im = ax.pcolor(grouped_pivot, cmap='RdBu')
+
+# label names
+row_labels = grouped_pivot.columns.levels[1]
+col_labels = grouped_pivot.index
+
+# move ticks and labels to the center
+ax.set_xticks(np.arange(grouped_pivot.shape[1]) + 0.5, minor=False)
+ax.set_yticks(np.arange(grouped_pivot.shape[0]) + 0.5, minor=False)
+
+# insert labels
+ax.set_xticklabels(row_labels, minor=False)
+ax.set_yticklabels(col_labels, minor=False)
+
+fig.colorbar(im)
+plt.show()</code></pre>
+<div class="tip">💡 <b>为什么要 +0.5？</b> pcolor 的默认刻度在格子<b>边界</b>，加 0.5 后移到格子中心，标签才对得准。</div>
+</div>
+
+<!-- ================================================== -->
+<h2 id="corr">9. 相关性矩阵：df.corr()</h2>
+
+<div class="func">
+<h3>df[[列1, 列2, ...]].corr()</h3>
+<p><b>作用</b>：计算相关系数矩阵，默认就是 <b>Pearson 相关系数</b>。对角线永远是 1，非对角线是两两相关系数。</p>
+<p><b>取值含义</b>：</p>
+<table>
+<tr><th>系数</th><th>含义</th></tr>
+<tr><td>1</td><td>完全正线性相关</td></tr>
+<tr><td>0</td><td>无线性相关（两个变量很可能互不影响）</td></tr>
+<tr><td>-1</td><td>完全负线性相关</td></tr>
+</table>
+
+<p><b>① Lab01：price / peak-rpm / horsepower 三者相关</b>：</p>
+<pre><code>df[["price","peak-rpm","horsepower"]].corr()</code></pre>
+<p class="out">               price  peak-rpm  horsepower
+price       1.000000 -0.101616    0.809575
+peak-rpm   -0.101616  1.000000    0.107885
+horsepower  0.809575  0.107885    1.000000</p>
+
+<p><b>② Lab01 Question 2：bore / stroke / compression-ratio / horsepower</b>：</p>
+<pre><code>df[['bore', 'stroke', 'compression-ratio', 'horsepower']].corr()</code></pre>
+
+<p><b>③ Lab01：engine-size 与 price</b>：</p>
+<pre><code>df[["engine-size", "price"]].corr()</code></pre>
+<p class="out">             engine-size     price
+engine-size     1.000000  0.872335
+price           0.872335  1.000000</p>
+
+<p><b>④ Lab01：highway-mpg 与 price</b>：</p>
+<pre><code>df[['highway-mpg', 'price']].corr()</code></pre>
+<p class="out">             highway-mpg     price
+highway-mpg     1.000000 -0.704692
+price          -0.704692  1.000000</p>
+
+<p><b>⑤ Lab01 Question 3a：stroke 与 price</b>：</p>
+<pre><code>df[["stroke","price"]].corr()</code></pre>
+<p class="out">         stroke    price
+stroke  1.00000  0.08231
+price   0.08231  1.00000</p>
+
+<p><b>⑥ Lab02：循环打印每个特征与 Price 的相关矩阵</b>：</p>
+<pre><code>for param in ["CPU_frequency", "Screen_Size_inch", "Weight_pounds"]:
+    print(f"Correlation of Price and {param} is ", df[[param, "Price"]].corr())</code></pre>
+<p class="out">Correlation of Price and CPU_frequency is    CPU_frequency     Price
+CPU_frequency       1.000000  0.366666
+Price               0.366666  1.000000
+Correlation of Price and Screen_Size_inch is    Screen_Size_inch     Price
+Screen_Size_inch          1.000000 -0.110644
+Price                    -0.110644  1.000000
+Correlation of Price and Weight_pounds is    Weight_pounds     Price
+Weight_pounds       1.000000 -0.050312
+Price              -0.050312  1.000000</p>
+
+<p><b>⑦ Lab01：整个 DataFrame 的相关性矩阵</b>：</p>
+<pre><code>df.corr(numeric_only=True)</code></pre>
+<div class="warn">⚠️ <b>注意</b>：新版 pandas 中 <code>df.corr()</code> 遇到 object 列会报错，需加 <code>numeric_only=True</code> 只算数值列。</div>
+</div>
+
+<!-- ================================================== -->
+<h2 id="pearson">10. 皮尔逊相关系数与 P 值：stats.pearsonr()</h2>
+
+<div class="func">
+<h3>stats.pearsonr(x, y)</h3>
+<p><b>作用</b>：返回两个值 —— <b>皮尔逊相关系数</b> 和 <b>P 值</b>。前者衡量线性相关强度，后者衡量这个相关是否"统计显著"。</p>
+<p><b>P 值判读规则（考试必背）</b>：</p>
+<table>
+<tr><th>P 值</th><th>结论</th></tr>
+<tr><td>p &lt; 0.001</td><td>强证据，相关显著 ✅</td></tr>
+<tr><td>p &lt; 0.05</td><td>中等证据，相关显著</td></tr>
+<tr><td>p &lt; 0.1</td><td>弱证据，相关可能显著</td></tr>
+<tr><td>p &gt; 0.1</td><td><b>没有证据</b>说明相关显著 ❌</td></tr>
+</table>
+
+<p><b>Lab01：wheel-base vs price</b>：</p>
+<pre><code>pearson_coef, p_value = stats.pearsonr(df['wheel-base'], df['price'])
+print("The Pearson Correlation Coefficient is", pearson_coef, " with a P-value of P =", p_value)</code></pre>
+<p class="out">The Pearson Correlation Coefficient is 0.5846418222655081  with a P-value of P = 8.076488270732885e-20
+→ p &lt; 0.001，显著，但线性关系不算极强（约 0.585）</p>
+
+<p><b>Lab01：horsepower vs price</b>：</p>
+<pre><code>pearson_coef, p_value = stats.pearsonr(df['horsepower'], df['price'])
+print("The Pearson Correlation Coefficient is", pearson_coef, " with a P-value of P = ", p_value)</code></pre>
+<p class="out">The Pearson Correlation Coefficient is 0.809574567003656  with a P-value of P =  6.369057428259557e-48
+→ 显著，线性关系相当强（约 0.809）</p>
+
+<p><b>Lab01：length / width / curb-weight / engine-size / bore</b>：</p>
+<pre><code>pearson_coef, p_value = stats.pearsonr(df['length'], df['price'])
+print("The Pearson Correlation Coefficient is", pearson_coef, " with a P-value of P = ", p_value)
+
+pearson_coef, p_value = stats.pearsonr(df['width'], df['price'])
+print("The Pearson Correlation Coefficient is", pearson_coef, " with a P-value of P =", p_value)
+
+pearson_coef, p_value = stats.pearsonr(df['curb-weight'], df['price'])
+print("The Pearson Correlation Coefficient is", pearson_coef, " with a P-value of P = ", p_value)
+
+pearson_coef, p_value = stats.pearsonr(df['engine-size'], df['price'])
+print("The Pearson Correlation Coefficient is", pearson_coef, " with a P-value of P =", p_value)
+
+pearson_coef, p_value = stats.pearsonr(df['bore'], df['price'])
+print("The Pearson Correlation Coefficient is", pearson_coef, " with a P-value of P =  ", p_value)</code></pre>
+<p class="out">length       → 0.6906  (p ≈ 8.02e-30)   显著，中等偏强
+width        → 0.7513  (p ≈ 9.20e-38)   显著，相当强
+curb-weight  → 0.8344  (p ≈ 2.19e-53)   显著，相当强
+engine-size  → 0.8723  (p ≈ 9.27e-64)   显著，非常强 ⭐
+bore         → 0.5432  (p ≈ 8.05e-17)   显著，中等</p>
+
+<p><b>Lab01：city-mpg / highway-mpg（负相关）</b>：</p>
+<pre><code>pearson_coef, p_value = stats.pearsonr(df['city-mpg'], df['price'])
+print("The Pearson Correlation Coefficient is", pearson_coef, " with a P-value of P = ", p_value)
+
+pearson_coef, p_value = stats.pearsonr(df['highway-mpg'], df['price'])
+print("The Pearson Correlation Coefficient is", pearson_coef, " with a P-value of P = ", p_value)</code></pre>
+<p class="out">city-mpg     → -0.6866 (p ≈ 2.32e-29)  显著，负相关，中等偏强
+highway-mpg  → -0.7047 (p ≈ 1.75e-31)  显著，负相关，中等偏强</p>
+
+<p><b>Lab02 Task 4：批量计算 9 个特征的相关系数与 P 值</b>：</p>
+<pre><code>for param in ['RAM_GB','CPU_frequency','Storage_GB_SSD','Screen_Size_inch',
+              'Weight_pounds','CPU_core','OS','GPU','Category']:
+    df[param] = df[param].astype(float)
+    pearson_coef, p_value = stats.pearsonr(df[param], df['Price'])
+    print(param)
+    print("The Pearson Correlation Coefficient for ", param, " is", pearson_coef, " with a P-value of P =", p_value)</code></pre>
+<p class="out">RAM_GB           0.5493   (p ≈ 3.68e-20)   ⭐ 最强
+CPU_frequency    0.3667   (p ≈ 5.50e-09)
+Storage_GB_SSD   0.2434   (p ≈ 1.49e-04)
+Screen_Size_inch -0.1106  (p ≈ 0.0885)      p &gt; 0.05，不显著
+Weight_pounds    -0.0503  (p ≈ 0.4398)      p &gt; 0.1，不显著
+CPU_core         0.4594   (p ≈ 7.91e-14)
+OS               -0.2217  (p ≈ 5.70e-04)
+GPU              0.2883   (p ≈ 6.17e-06)
+Category         0.2862   (p ≈ 7.23e-06)</p>
+<div class="tip">💡 <b>结论速记</b>：笔记本价格最强正相关是 <b>RAM_GB</b>，其次 CPU_core、CPU_frequency；Screen_Size_inch 和 Weight_pounds 的 p 值 &gt; 0.05，不能认为与价格显著相关。</div>
+</div>
+
+<!-- ================================================== -->
+<h2 id="clean">11. 数据清洗与辅助函数</h2>
+
+<div class="func">
+<h3>pd.to_numeric(df[c], errors='coerce') <span class="badge b-lab2">Lab02</span></h3>
+<p><b>作用</b>：把 object 列强制转成数值列。无法转换的值会变成 NaN 而不是报错（<code>errors='coerce'</code>）。</p>
+<pre><code>cols = ["CPU_frequency", "Screen_Size_inch", "Weight_pounds", "Price"]
+for c in cols:
+    df[c] = pd.to_numeric(df[c], errors='coerce')
+print(df[cols].dtypes)</code></pre>
+<p class="out">CPU_frequency       float64
+Screen_Size_inch    float64
+Weight_pounds       float64
+Price                 int64
+dtype: object</p>
+</div>
+
+<div class="func">
+<h3>df[param].astype(float) <span class="badge b-lab2">Lab02</span></h3>
+<p><b>作用</b>：显式转换类型为 float，确保 <code>stats.pearsonr()</code> 能正常计算。</p>
+<pre><code>df[param] = df[param].astype(float)
+pearson_coef, p_value = stats.pearsonr(df[param], df['Price'])</code></pre>
+</div>
+
+<div class="func">
+<h3>df['列名'].value_counts() <span class="badge b-lab1">Lab01</span></h3>
+<p><b>作用</b>：统计每个取值出现了多少次（只能用于 Series，即单列）。</p>
+<pre><code>df['drive-wheels'].value_counts()</code></pre>
+<p class="out">drive-wheels
+fwd    118
+rwd     75
+4wd      8
+Name: count, dtype: int64</p>
+<p><b>转成 DataFrame + 改名 + 改索引名</b>：</p>
+<pre><code>drive_wheels_counts = df['drive-wheels'].value_counts().to_frame()
+drive_wheels_counts.rename(columns={'drive-wheels': 'value_counts'}, inplace=True)
+drive_wheels_counts.index.name = 'drive-wheels'
+drive_wheels_counts</code></pre>
+<p><b>Lab01：engine-location 的值计数（说明它不是好变量）</b>：</p>
+<pre><code>engine_loc_counts = df['engine-location'].value_counts().to_frame()
+engine_loc_counts.rename(columns={'engine-location': 'value_counts'}, inplace=True)
+engine_loc_counts.index.name = 'engine-location'
+engine_loc_counts.head(10)</code></pre>
+<p class="out">                 count
+engine-location
+front              198
+rear                 3
+→ 前 198 / 后 3，样本严重偏斜，不能用来预测价格</p>
+</div>
+
+<div class="func">
+<h3>df['列名'].unique() <span class="badge b-lab1">Lab01</span></h3>
+<p><b>作用</b>：返回该列所有不重复的取值（数组形式）。</p>
+<pre><code>df['drive-wheels'].unique()</code></pre>
+<p class="out">array(['rwd', 'fwd', '4wd'], dtype=object)</p>
+</div>
+
+<div class="func">
+<h3>df.describe() 只对指定列</h3>
+<pre><code>df[['length', 'compression-ratio']].describe()</code></pre>
+</div>
+
+<!-- ================================================== -->
+<h2 id="faq">12. 常见问题与易错点（考前必看）</h2>
+<div class="note">
+<ol>
+<li><b>regplot 的 x / y 写的是列名字符串</b>（如 <code>x="engine-size"</code>），不是变量，别加引号写错大小写 —— Lab02 的价格列是 <code>Price</code>（大写 P），Lab01 是 <code>price</code>（小写）。</li>
+<li><b>corr() 与 pearsonr() 的区别</b>：<code>corr()</code> 一次性算出<b>整张矩阵</b>；<code>pearsonr()</code> 只算<b>两个变量</b>，并且额外给出 <b>P 值</b>。</li>
+<li><b>P 值 &gt; 0.1 要敢说"不显著"</b>：如 Lab02 的 Screen_Size_inch（p≈0.089）、Weight_pounds（p≈0.44）。</li>
+<li><b>groupby 记得 as_index=False</b>：否则分组列会变成索引，后面 pivot 容易出问题。</li>
+<li><b>pivot 前先聚合</b>：必须用 groupby+mean 得到一个没有重复键的表，才能直接 pivot。</li>
+<li><b>热力图刻度 +0.5</b>：<code>np.arange(n)+0.5</code> 让标签落在格子正中。</li>
+<li><b>箱线图看图判断变量好坏</b>：箱子重叠少 → 好的分类预测变量；重叠严重 → 不是（如 body-style）。</li>
+<li><b>样本量太小要谨慎下结论</b>：engine-location 只有 3 辆 rear 车，虽然有差异但不能推广。</li>
+<li><b>Lab02 的列名是首字母大写</b>：Manufacturer、Category、GPU、OS、CPU_core、Screen_Size_inch、CPU_frequency、RAM_GB、Storage_GB_SSD、Weight_pounds、Price。</li>
+<li><b>画完图记得 plt.show()</b>，否则在某些环境里图不显示。</li>
+<li><b>相关性 ≠ 因果性</b>：相关只说明两变量同向/反向变动，不代表谁导致谁。</li>
+<li><b>df.corr() 新版需加 numeric_only=True</b>，避免 object 列报错。</li>
+</ol>
+</div>
+
+<!-- ================================================== -->
+<h2 id="flow">13. 核心流程总结</h2>
+<pre><code># ========== EDA 完整套路（Module 03 两个 Lab 通用） ==========
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from scipy import stats
+%matplotlib inline
+
+# ① 读取数据
+df = pd.read_csv(path)                 # Lab01 直接读
+# Lab02 需要表头修复：
+# new_headers = df.iloc[0].tolist(); df = df.drop(0)
+# df.columns = new_headers; df = df.reset_index(drop=True)
+
+# ② 数据概况
+df.head()                              # 看前几行
+df.dtypes                              # 看类型（找出 object 异常列）
+df.describe()                          # 数值列统计
+df.describe(include=['object'])        # 文本列统计
+df.info()                              # 缺失值情况
+
+# ③ 连续变量：散点 + 拟合线
+sns.regplot(x="engine-size", y="price", data=df); plt.ylim(0,); plt.show()
+sns.regplot(x="highway-mpg", y="price", data=df); plt.show()
+
+# ④ 分类变量：箱线图
+sns.boxplot(x="drive-wheels", y="price", data=df); plt.show()
+sns.boxplot(x="RAM_GB",       y="Price", data=df); plt.show()
+
+# ⑤ 分组统计
+grouped = df[['drive-wheels','body-style','price']] \
+            .groupby(['drive-wheels','body-style'], as_index=False).mean()
+
+# ⑥ 透视表
+grouped_pivot = grouped.pivot(index='drive-wheels', columns='body-style')
+
+# ⑦ 热力图
+fig, ax = plt.subplots()
+im = ax.pcolor(grouped_pivot, cmap='RdBu')
+ax.set_xticks(np.arange(grouped_pivot.shape[1]) + 0.5, minor=False)
+ax.set_yticks(np.arange(grouped_pivot.shape[0]) + 0.5, minor=False)
+ax.set_xticklabels(grouped_pivot.columns.levels[1], minor=False)
+ax.set_yticklabels(grouped_pivot.index, minor=False)
+fig.colorbar(im); plt.show()
+
+# ⑧ 相关性矩阵
+df[["engine-size","price"]].corr()
+df.corr(numeric_only=True)
+
+# ⑨ 皮尔逊系数 + P 值
+coef, p = stats.pearsonr(df['engine-size'], df['price'])
+print("The Pearson Correlation Coefficient is", coef, " with a P-value of P =", p)</code></pre>
+
+<p style="text-align:center; color:#78909c; margin-top:50px;">
+— 复习资料完 —<br>
+CISC7204 Assgn01 · Module 03 Lab01（Automobile EDA）&amp; Lab02（Laptops Pricing EDA）
+</p>
+
+</body>
+</html>

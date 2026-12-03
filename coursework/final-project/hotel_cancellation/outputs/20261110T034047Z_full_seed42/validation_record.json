@@ -1,0 +1,65 @@
+{
+  "at_utc": "2026-11-10T04:57:25.248993+00:00",
+  "notebook_code_cells": 13,
+  "notebook_errors": 0,
+  "excel_metric_comparisons": 130,
+  "maximum_excel_python_difference": 4.413136522884997e-15,
+  "native_excel_source_probe": {
+    "application": "Microsoft Excel for Mac",
+    "file": "temporary validation copy only",
+    "change": "Bookings_A!B2: 2 -> 3",
+    "observed_cached_after_save": {
+      "B2": 3,
+      "U2": 3,
+      "V2": 3,
+      "W2": 21.666666666666668,
+      "X2": 0,
+      "Y2": 1,
+      "Z2": "Sep-Nov"
+    },
+    "original_model_source_unchanged": true,
+    "restored_values": {
+      "B2": 2,
+      "V2": 2,
+      "W2": 32.5
+    },
+    "native_overview_checked": true
+  },
+  "native_excel_results_probe": {
+    "application": "Microsoft Excel for Mac",
+    "scope": "Temporary validation copy; official workbook unchanged",
+    "test": "Metrics!D9 changed from .47 to 1.01, Calculate Now, save",
+    "observed_boundary_values": {
+      "D9": 1.01,
+      "G9": 4878,
+      "H9": 0,
+      "I9": 2376,
+      "J9": 0,
+      "M9": 0,
+      "P9": 0.9288648494649929,
+      "Q9": 0.8703272007912201
+    },
+    "expected_no_flags": true,
+    "restored_threshold": 0.47,
+    "restored_F1": 0.7918433272763982,
+    "native_vs_authored_cache_checks": [
+      {
+        "sheet": "Metrics",
+        "max_difference": 0.0,
+        "cells": 140
+      },
+      {
+        "sheet": "Intervals",
+        "max_difference": 4.773959005888173e-15,
+        "cells": 16
+      },
+      {
+        "sheet": "Thresholds",
+        "max_difference": 0.0,
+        "cells": 1782
+      }
+    ]
+  },
+  "visual_checks": "Notebook figures and worksheet previews inspected in this task; see actual review records",
+  "scope": "Execution of agreed feasibility protocol; see method_coverage.csv for exclusions"
+}

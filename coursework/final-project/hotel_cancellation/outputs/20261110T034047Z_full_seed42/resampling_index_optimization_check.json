@@ -1,0 +1,6 @@
+{
+  "checked_draws": 200,
+  "identical_indices_and_order": true,
+  "index_sha256": "c28d99e9c6dc29d113bdc25aa319b0d7570d570f8e68255345c5306bdc5f844d",
+  "purpose": "Implementation optimization only; random draws and statistical protocol unchanged"
+}

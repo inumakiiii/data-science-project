@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>CISC7204 Module 05 - 模型评估与精炼 复习资料</title>
+<style>
+  body { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; max-width: 900px; margin: 0 auto; padding: 30px; color: #2c3e50; line-height: 1.7; }
+  h1 { color: #0d47a1; border-bottom: 3px solid #0d47a1; padding-bottom: 8px; }
+  h2 { color: #1565c0; border-left: 5px solid #1565c0; padding-left: 10px; margin-top: 40px; }
+  h3 { color: #1e88e5; }
+  .func { background: #f5f9ff; border: 1px solid #bbdefb; border-radius: 8px; padding: 15px 20px; margin: 20px 0; }
+  .func h3 { margin-top: 0; color: #0d47a1; font-family: Consolas, monospace; }
+  code { background: #eceff1; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; color: #c62828; font-size: 0.95em; }
+  pre { background: #263238; color: #eceff1; padding: 15px; border-radius: 8px; overflow-x: auto; font-family: Consolas, monospace; font-size: 0.9em; line-height: 1.5; }
+  pre code { background: none; color: #a5d6a7; padding: 0; }
+  .note { background: #fff8e1; border-left: 5px solid #ffc107; padding: 10px 15px; border-radius: 0 8px 8px 0; margin: 15px 0; }
+  .tip { background: #e8f5e9; border-left: 5px solid #43a047; padding: 10px 15px; border-radius: 0 8px 8px 0; margin: 15px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+  th, td { border: 1px solid #90a4ae; padding: 8px 12px; text-align: left; }
+  th { background: #1565c0; color: white; }
+  tr:nth-child(even) { background: #f5f9ff; }
+  .toc { background: #f0f7ff; border: 1px solid #90caf9; border-radius: 8px; padding: 15px 25px; }
+  .toc a { color: #1565c0; text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .out { background: #f3e5f5; border: 1px solid #ce93d8; border-radius: 8px; padding: 10px 15px; font-family: Consolas, monospace; font-size: 0.85em; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+
+<h1>CISC7204 Module 05 复习资料<br><small>模型评估与精炼（Lab01 汽车价格 + Lab02 笔记本价格）</small></h1>
+
+<div class="toc">
+<b>📋 目录</b>
+<ol>
+  <li><a href="#env">环境准备与导入库</a></li>
+  <li><a href="#split">划分训练集 / 测试集：train_test_split</a></li>
+  <li><a href="#lr">线性回归：LinearRegression</a></li>
+  <li><a href="#score">模型评分 R²：model.score()</a></li>
+  <li><a href="#cv">交叉验证：cross_val_score / cross_val_predict</a></li>
+  <li><a href="#poly">多项式特征：PolynomialFeatures（过拟合核心）</a></li>
+  <li><a href="#ridge">岭回归：Ridge（alpha 超参数）</a></li>
+  <li><a href="#grid">网格搜索：GridSearchCV</a></li>
+  <li><a href="#plot">绘图工具函数：DistributionPlot / PollyPlot</a></li>
+  <li><a href="#faq">常见问题与易错点</a></li>
+  <li><a href="#flow">完整流程总结</a></li>
+</ol>
+</div>
+
+<h2 id="env">1. 环境准备与导入库</h2>
+<p>Module 05 使用 <code>sklearn</code> 的线性模型、模型选择、预处理模块，加上 <code>pandas / numpy / matplotlib / seaborn</code> 做数据处理与绘图。</p>
+<pre><code>import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+%matplotlib inline
+
+from sklearn.model_selection import train_test_split, cross_val_score, GridSearchCV
+from sklearn.linear_model import LinearRegression, Ridge
+from sklearn.preprocessing import PolynomialFeatures</code></pre>
+<div class="tip">💡 <b>记忆点</b>：<code>train_test_split / cross_val_score / GridSearchCV</code> 来自 <code>sklearn.model_selection</code>；<code>LinearRegression / Ridge</code> 来自 <code>sklearn.linear_model</code>；<code>PolynomialFeatures</code> 来自 <code>sklearn.preprocessing</code>。考试前先分清这三条路径。</div>
+
+<h2 id="split">2. 划分训练集 / 测试集：train_test_split</h2>
+<div class="func">
+<h3>train_test_split(x_data, y_data, test_size=..., random_state=...)</h3>
+<p><b>作用</b>：把数据集随机拆分成训练子集和测试子集，返回 4 个对象：<code>x_train, x_test, y_train, y_test</code>。</p>
+<p><b>参数说明</b>：</p>
+<ul>
+  <li><code>test_size</code>：测试集占总数据的比例（0.10 表示 10%，0.4 表示 40%）</li>
+  <li><code>random_state</code>：固定随机种子，保证多次运行拆分结果一致（考试常要求设为 0 或 1）</li>
+</ul>
+<p><b>例子（Lab01 汽车数据，10% 测试）</b>：</p>
+<pre><code>x_data = df.drop('price', axis=1)
+y_data = df['price']
+
+x_train, x_test, y_train, y_test = train_test_split(x_data, y_data, test_size=0.10, random_state=1)
+print("number of test samples :", x_test.shape[0])
+print("number of training samples:", x_train.shape[0])</code></pre>
+<p class="out">number of test samples : 21
+number of training samples: 180</p>
+<p><b>例子（Lab01 Question #1：40% 测试）</b>：</p>
+<pre><code>x_train1, x_test1, y_train1, y_test1 = train_test_split(x_data, y_data, test_size=0.4, random_state=0)
+print("number of test samples :", x_test1.shape[0])
+print("number of training samples:", x_train1.shape[0])</code></pre>
+<p class="out">number of test samples : 81
+number of training samples: 120</p>
+<p><b>例子（Lab02 笔记本数据，10% 测试）</b>：</p>
+<pre><code>x_train, x_test, y_train, y_test = train_test_split(x_data, y_data, test_size=0.10, random_state=1)
+print("number of test samples :", x_test.shape[0])
+print("number of training samples:", x_train.shape[0])</code></pre>
+<p class="out">number of test samples : 24
+number of training samples: 214</p>
+<div class="note">⚠️ <b>考试注意</b>：<code>x_train</code> 等必须按顺序接收，否则训练集/测试集会对调。目标变量 <code>y_data</code> 必须从特征中删掉（<code>df.drop('price', axis=1)</code>），否则会数据泄漏。</div>
+</div>
+
+<h2 id="lr">3. 线性回归：LinearRegression</h2>
+<div class="func">
+<h3>LinearRegression().fit(X, y) / .predict(X)</h3>
+<p><b>作用</b>：创建线性回归模型，用训练数据拟合，再用 <code>predict</code> 对新数据预测。</p>
+<p><b>关键点</b>：<code>fit</code> 的第一个参数必须是 <b>2D 数组或 DataFrame</b>，所以单特征要用双层中括号 <code>x_train[['horsepower']]</code>，不能写成 <code>x_train['horsepower']</code>。</p>
+<p><b>例子（Lab01，单特征 horsepower）</b>：</p>
+<pre><code>lre = LinearRegression()
+lre.fit(x_train[['horsepower']], y_train)</code></pre>
+<p><b>例子（Lab02，单特征 CPU_frequency）</b>：</p>
+<pre><code>lre = LinearRegression()
+lre.fit(x_train[['CPU_frequency']], y_train)
+print(lre.score(x_test[['CPU_frequency']], y_test))
+print(lre.score(x_train[['CPU_frequency']], y_train))</code></pre>
+<p class="out">-0.06599437350393766
+0.14829792099817962</p>
+<p><b>多特征例子（Lab01，4 个特征）</b>：</p>
+<pre><code>lr = LinearRegression()
+lr.fit(x_train[['horsepower', 'curb-weight', 'engine-size', 'highway-mpg']], y_train)
+
+yhat_train = lr.predict(x_train[['horsepower', 'curb-weight', 'engine-size', 'highway-mpg']])
+yhat_test  = lr.predict(x_test[['horsepower', 'curb-weight', 'engine-size', 'highway-mpg']])</code></pre>
+<div class="tip">💡 <b>记忆点</b>：<code>fit</code> = 训练，<code>predict</code> = 预测，<code>score</code> = 评估。三步走：创建对象 → fit → predict / score。</div>
+</div>
+
+<h2 id="score">4. 模型评分 R²：model.score()</h2>
+<div class="func">
+<h3>model.score(X, y)</h3>
+<p><b>作用</b>：返回模型在给定数据上的 <b>R² 决定系数</b>（回归默认评分）。R² 越接近 1 越好。</p>
+<ul>
+  <li><b>R² 高</b>（接近 1）：模型拟合好</li>
+  <li><b>R² 低或为负</b>：模型很差，<b>负 R² 是过拟合的典型信号</b></li>
+</ul>
+<p><b>例子（Lab01 单特征，训练/测试对比）</b>：</p>
+<pre><code>lre.score(x_test[['horsepower']], y_test)    # 0.3635875575078824
+lre.score(x_train[['horsepower']], y_train)  # 0.6619724197515103</code></pre>
+<p><b>例子（Lab01 多项式 5 阶，过拟合的经典证据）</b>：</p>
+<pre><code>poly.score(x_train_pr, y_train)   # 0.5567716902028981
+poly.score(x_test_pr, y_test)     # -29.871621329672777   ← 负值 = 严重过拟合</code></pre>
+<div class="note">⚠️ <b>考试注意</b>：训练集 R² 明显高于测试集 R²，说明模型泛化能力差；测试集 R² 为负，直接判定为过拟合（overfitting）。</div>
+</div>
+
+<h2 id="cv">5. 交叉验证：cross_val_score / cross_val_predict</h2>
+<div class="func">
+<h3>cross_val_score(model, X, y, cv=n)</h3>
+<p><b>作用</b>：把数据分成 <code>cv</code> 份，轮流用其中 1 份做验证、其余做训练，返回每份的 R² 数组。评估模型更稳定，避免一次拆分带来的偶然性。</p>
+<p><b>参数说明</b>：</p>
+<ul>
+  <li><code>cv=4</code>：4 折交叉验证</li>
+  <li><code>scoring='neg_mean_squared_error'</code>：改用负均方误差评分（要乘 -1 转正）</li>
+</ul>
+<p><b>例子（Lab01，4 折）</b>：</p>
+<pre><code>Rcross = cross_val_score(lre, x_data[['horsepower']], y_data, cv=4)
+Rcross
+# array([0.7746232 , 0.51716687, 0.74785353, 0.04839605])
+
+print("The mean of the folds are", Rcross.mean(), "and the standard deviation is", Rcross.std())
+# The mean of the folds are 0.5220099150421194 and the standard deviation is 0.2911839444756025</code></pre>
+<p><b>例子（改用均方误差评分）</b>：</p>
+<pre><code>-1 * cross_val_score(lre, x_data[['horsepower']], y_data, cv=4, scoring='neg_mean_squared_error')
+# array([20254142.84, 43745493.27, 12539630.34, 17561927.72])</code></pre>
+<p><b>例子（Lab01 Question #3：2 折平均 R²）</b>：</p>
+<pre><code>Rc = cross_val_score(lre, x_data[['horsepower']], y_data, cv=2)
+Rc.mean()   # 0.5166761697127429</code></pre>
+<p><b>例子（Lab02，CPU_frequency 4 折）</b>：</p>
+<pre><code>Rcross = cross_val_score(lre, x_train[['CPU_frequency']], y_train, cv=4)
+print("The mean of the folds are", Rcross.mean(), "and the standard deviation is", Rcross.std())
+# The mean of the folds are 0.1273881801955502 and the standard deviation is 0.08317058010912029</code></pre>
+</div>
+
+<div class="func">
+<h3>cross_val_predict(model, X, y, cv=n)</h3>
+<p><b>作用</b>：同样做交叉验证，但返回<b>每个样本的预测值</b>（不是评分），常用于画预测值分布图。</p>
+<pre><code>from sklearn.model_selection import cross_val_predict
+
+yhat = cross_val_predict(lre, x_data[['horsepower']], y_data, cv=4)
+yhat[0:5]
+# array([14141.638, 14141.638, 20814.294, 12745.036, 14762.350])</code></pre>
+<div class="tip">💡 <b>score vs predict 区别</b>：<code>cross_val_score</code> 返回<b>评分数组</b>；<code>cross_val_predict</code> 返回<b>预测值数组</b>。</div>
+</div>
+
+<h2 id="poly">6. 多项式特征：PolynomialFeatures（过拟合核心）</h2>
+<div class="func">
+<h3>PolynomialFeatures(degree=n).fit_transform(X)</h3>
+<p><b>作用</b>：把原始特征扩展成多项式特征（degree=2 会生成 x、x²、以及特征两两乘积等）。用高阶多项式去拟合线性回归，可以让模型"拐弯"，但阶数过高会导致过拟合。</p>
+<p><b>参数说明</b>：<code>degree</code> 是多项式阶数（1 = 原始一次项，2 = 二次，5 = 五次）。</p>
+<p><b>例子（Lab01，单特征 horsepower 5 阶）</b>：</p>
+<pre><code>pr = PolynomialFeatures(degree=5)
+x_train_pr = pr.fit_transform(x_train[['horsepower']])
+x_test_pr  = pr.fit_transform(x_test[['horsepower']])
+
+poly = LinearRegression()
+poly.fit(x_train_pr, y_train)
+
+yhat = poly.predict(x_test_pr)</code></pre>
+<p><b>例子（Lab01 Question #4a~4e：多特征 2 阶多项式）</b>：</p>
+<pre><code>pr1 = PolynomialFeatures(degree=2)
+x_train_pr1 = pr1.fit_transform(x_train[['horsepower', 'curb-weight', 'engine-size', 'highway-mpg']])
+x_test_pr1  = pr1.fit_transform(x_test[['horsepower', 'curb-weight', 'engine-size', 'highway-mpg']])
+
+x_train_pr1.shape   # (110, 15)  ← 4 个特征扩展成 15 个
+
+poly1 = LinearRegression().fit(x_train_pr1, y_train)
+yhat_test1 = poly1.predict(x_test_pr1)</code></pre>
+<p><b>例子（Lab02 Task 2：1~5 阶扫描，找过拟合点）</b>：</p>
+<pre><code>lre = LinearRegression()
+Rsqu_test = []
+order = [1, 2, 3, 4, 5]
+for n in order:
+    pr = PolynomialFeatures(degree=n)
+    x_train_pr = pr.fit_transform(x_train[['CPU_frequency']])
+    x_test_pr  = pr.fit_transform(x_test[['CPU_frequency']])
+    lre.fit(x_train_pr, y_train)
+    Rsqu_test.append(lre.score(x_test_pr, y_test))
+
+plt.plot(order, Rsqu_test)
+plt.xlabel('order')
+plt.ylabel('R^2')
+plt.title('R^2 Using Test Data')
+plt.show()</code></pre>
+<div class="note">⚠️ <b>考试注意</b>：<b>过拟合</b>的特征是——训练集 R² 高、测试集 R² 突然下降甚至为负。Lab01 中 degree=5 时测试 R² = -29.87，就是典型过拟合。通常 2~3 阶表现最好。</div>
+</div>
+
+<h2 id="ridge">7. 岭回归：Ridge（alpha 超参数）</h2>
+<div class="func">
+<h3>Ridge(alpha=数值).fit(X, y)</h3>
+<p><b>作用</b>：带 L2 正则化的线性回归，通过 <code>alpha</code> 控制正则化强度，抑制过拟合。</p>
+<ul>
+  <li><code>alpha</code> 越大 → 正则化越强 → 训练集 R² 下降，但测试集 R² 可能上升并收敛</li>
+  <li><code>alpha</code> 越小 → 越接近普通线性回归</li>
+</ul>
+<p><b>例子（Lab01，alpha=1 基础用法）</b>：</p>
+<pre><code>from sklearn.linear_model import Ridge
+
+pr = PolynomialFeatures(degree=2)
+x_train_pr = pr.fit_transform(x_train[['horsepower', 'curb-weight', 'engine-size', 'highway-mpg','normalized-losses','symboling']])
+x_test_pr  = pr.fit_transform(x_test[['horsepower', 'curb-weight', 'engine-size', 'highway-mpg','normalized-losses','symboling']])
+
+RigeModel = Ridge(alpha=1)
+RigeModel.fit(x_train_pr, y_train)
+yhat = RigeModel.predict(x_test_pr)</code></pre>
+<p><b>例子（Lab01，alpha 从 0 到 9990 扫描）</b>：</p>
+<pre><code>Rsqu_test = []
+Rsqu_train = []
+Alpha = 10 * np.array(range(0, 1000))
+
+for alpha in Alpha:
+    RigeModel = Ridge(alpha=alpha)
+    RigeModel.fit(x_train_pr, y_train)
+    test_score  = RigeModel.score(x_test_pr, y_test)
+    train_score = RigeModel.score(x_train_pr, y_train)
+    Rsqu_test.append(test_score)
+    Rsqu_train.append(train_score)
+
+plt.plot(Alpha, Rsqu_test, label='validation data')
+plt.plot(Alpha, Rsqu_train, 'r', label='training Data')
+plt.xlabel('alpha')
+plt.ylabel('R^2')
+plt.legend()</code></pre>
+<p><b>例子（Lab01 Question #5：alpha=10）</b>：</p>
+<pre><code>RigeModel = Ridge(alpha=10)
+RigeModel.fit(x_train_pr, y_train)
+RigeModel.score(x_test_pr, y_test)   # 0.5418576440207336</code></pre>
+<p><b>例子（Lab02 Task 3：alpha 从 0.001 到 1，步长 0.001）</b>：</p>
+<pre><code>Rsqu_test = []
+Rsqu_train = []
+Alpha = np.arange(0.001, 1, 0.001)
+
+for alpha in Alpha:
+    RigeModel = Ridge(alpha=alpha)
+    RigeModel.fit(x_train_pr, y_train)
+    test_score  = RigeModel.score(x_test_pr, y_test)
+    train_score = RigeModel.score(x_train_pr, y_train)
+    Rsqu_test.append(test_score)
+    Rsqu_train.append(train_score)
+
+plt.figure(figsize=(10, 6))
+plt.plot(Alpha, Rsqu_test, label='validation data')
+plt.plot(Alpha, Rsqu_train, 'r', label='training Data')
+plt.xlabel('alpha')
+plt.ylabel('R^2')
+plt.ylim(0, 1)
+plt.legend()</code></pre>
+<div class="tip">💡 <b>图像解读</b>：训练集 R²（红线）随 alpha 增大而<b>下降</b>；测试集 R²（蓝线）随 alpha 增大而<b>上升并趋于收敛</b>。两条线的交汇处附近往往就是较优的 alpha。</div>
+</div>
+
+<h2 id="grid">8. 网格搜索：GridSearchCV</h2>
+<div class="func">
+<h3>GridSearchCV(estimator, param_grid, cv=n)</h3>
+<p><b>作用</b>：自动遍历给定的超参数组合，用交叉验证选出表现最好的模型，省去手工循环调参。</p>
+<p><b>参数说明</b>：</p>
+<ul>
+  <li><code>estimator</code>：要调参的模型对象（如 <code>Ridge()</code>）</li>
+  <li><code>param_grid</code>：参数字典列表，如 <code>[{'alpha': [0.001, 0.1, 1, 10, 100]}]</code></li>
+  <li><code>cv</code>：交叉验证折数</li>
+</ul>
+<p><b>常用属性 / 方法</b>：</p>
+<ul>
+  <li><code>Grid1.fit(X, y)</code>：开始搜索</li>
+  <li><code>Grid1.best_estimator_</code>：返回最佳参数的模型（带下划线）</li>
+  <li><code>Grid1.best_params_</code>：返回最佳参数字典</li>
+</ul>
+<p><b>例子（Lab01，网格搜索 alpha）</b>：</p>
+<pre><code>parameters1 = [{'alpha': [0.001, 0.1, 1, 10, 100, 1000, 10000, 100000, 100000]}]
+
+RR = Ridge()
+Grid1 = GridSearchCV(RR, parameters1, cv=4)
+Grid1.fit(x_data[['horsepower', 'curb-weight', 'engine-size', 'highway-mpg']], y_data)
+
+BestRR = Grid1.best_estimator_
+BestRR.score(x_test[['horsepower', 'curb-weight', 'engine-size', 'highway-mpg']], y_test)
+# 0.8411649831036149</code></pre>
+<p><b>例子（Lab01 Question #6：alpha + normalization 参数）</b>：</p>
+<pre><code>parameters2 = [{'alpha': [0.001, 0.1, 1, 10, 100, 1000, 10000, 100000, 100000]}]
+
+Grid2 = GridSearchCV(Ridge(), parameters2, cv=4)
+Grid2.fit(x_data[['horsepower', 'curb-weight', 'engine-size', 'highway-mpg']], y_data)
+
+best_alpha = Grid2.best_params_['alpha']
+best_ridge_model = Ridge(alpha=best_alpha)
+best_ridge_model.fit(x_data[['horsepower', 'curb-weight', 'engine-size', 'highway-mpg']], y_data)</code></pre>
+<p><b>例子（Lab02 Task 4：alpha 候选值 {0.0001, 0.001, 0.01, 0.1, 1, 10}）</b>：</p>
+<pre><code>parameters1 = [{'alpha': [0.0001, 0.001, 0.01, 0.1, 1, 10]}]
+RR = Ridge()
+Grid1 = GridSearchCV(RR, parameters1, cv=4)
+Grid1.fit(x_train[['CPU_frequency', 'RAM_GB', 'Storage_GB_SSD', 'CPU_core', 'OS', 'GPU', 'Category']], y_train)
+
+BestRR = Grid1.best_estimator_
+print(BestRR.score(x_test[['CPU_frequency', 'RAM_GB', 'Storage_GB_SSD', 'CPU_core','OS','GPU','Category']], y_test))
+# 0.3009905048691821</code></pre>
+<div class="note">⚠️ <b>考试注意</b>：<code>best_estimator_</code> 和 <code>best_params_</code> 结尾都带<b>下划线</b>，不要漏掉。网格搜索拟合时用<b>原始特征</b>（不需要预先做多项式变换），这是 Lab01 和 Lab02 的一个易错点。</div>
+</div>
+
+<h2 id="plot">9. 绘图工具函数：DistributionPlot / PollyPlot</h2>
+<div class="func">
+<h3>DistributionPlot(RedFunction, BlueFunction, RedName, BlueName, Title)</h3>
+<p><b>作用</b>：用 KDE 核密度图对比两组数据的分布（通常是"实际值 vs 预测值"）。</p>
+<pre><code>def DistributionPlot(RedFunction, BlueFunction, RedName, BlueName, Title):
+    width = 12
+    height = 10
+    plt.figure(figsize=(width, height))
+
+    ax1 = sns.kdeplot(RedFunction, color="r", label=RedName)
+    ax2 = sns.kdeplot(BlueFunction, color="b", label=BlueName, ax=ax1)
+
+    plt.title(Title)
+    plt.xlabel('Price (in dollars)')
+    plt.ylabel('Proportion of Cars')
+    plt.show()
+    plt.close()</code></pre>
+<p><b>调用例子（训练集）</b>：</p>
+<pre><code>Title = 'Distribution Plot of Predicted Value Using Training Data vs Training Data Distribution'
+DistributionPlot(y_train, yhat_train, "Actual Values (Train)", "Predicted Values (Train)", Title)</code></pre>
+<p><b>调用例子（测试集）</b>：</p>
+<pre><code>Title = 'Distribution Plot of Predicted Value Using Test Data vs Data Distribution of Test Data'
+DistributionPlot(y_test, yhat_test, "Actual Values (Test)", "Predicted Values (Test)", Title)</code></pre>
+<div class="tip">💡 <b>图像解读</b>：训练集的预测分布与真实分布几乎重合（拟合好）；测试集在 5,000~15,000 美元区间两条曲线明显分离，说明该区间预测不准确。</div>
+</div>
+
+<div class="func">
+<h3>PollyPlot(xtrain, xtest, y_train, y_test, lr, poly_transform)</h3>
+<p><b>作用</b>：画出训练数据、测试数据散点以及多项式回归拟合曲线，直观展示过拟合时曲线"跑偏"的样子。</p>
+<pre><code>def PollyPlot(xtrain, xtest, y_train, y_test, lr, poly_transform):
+    width = 12
+    height = 10
+    plt.figure(figsize=(width, height))
+
+    xmax = max([xtrain.values.max(), xtest.values.max()])
+    xmin = min([xtrain.values.min(), xtest.values.min()])
+    x = np.arange(xmin, xmax, 0.1)
+
+    plt.plot(xtrain, y_train, 'ro', label='Training Data')
+    plt.plot(xtest, y_test, 'go', label='Test Data')
+    plt.plot(x, lr.predict(poly_transform.fit_transform(x.reshape(-1, 1))), label='Predicted Function')
+    plt.ylim([-10000, 60000])
+    plt.ylabel('Price')
+    plt.legend()</code></pre>
+<p><b>调用例子</b>：</p>
+<pre><code>PollyPlot(x_train['horsepower'], x_test['horsepower'], y_train, y_test, poly, pr)</code></pre>
+</div>
+
+<h2 id="faq">10. 常见问题与易错点（考前必看）</h2>
+<div class="note">
+<ol>
+<li><b>单特征要用双层中括号</b>：<code>x_train[['horsepower']]</code> 而不是 <code>x_train['horsepower']</code>，否则 <code>fit</code> 会报错或得到错误形状。</li>
+<li><b>目标变量必须剔除</b>：<code>x_data = df.drop('price', axis=1)</code>，否则会数据泄漏。</li>
+<li><b><code>test_size</code> 是测试集比例</b>，不是训练集比例。0.10 = 测试 10%、训练 90%。</li>
+<li><b><code>random_state</code> 固定后结果可复现</b>，考试给出具体数值时一定要照抄。</li>
+<li><b>多项式变换要先 <code>fit_transform</code> 训练集，再 <code>fit_transform</code> 测试集</b>（简化写法），然后用变换后的特征训练/评估。</li>
+<li><b>过拟合判定</b>：训练 R² 高 + 测试 R² 低甚至为负 → 过拟合；训练 R² 和测试 R² 都低 → 欠拟合。</li>
+<li><b>Ridge 的 alpha</b> 是超参数，越大正则化越强；训练 R² 随 alpha 下降，测试 R² 随 alpha 上升后收敛。</li>
+<li><b><code>GridSearchCV</code> 用原始特征</b>拟合，不要预先做多项式变换（Lab01/Lab02 都是如此）。</li>
+<li><b><code>best_estimator_</code> / <code>best_params_</code> 带下划线</b>，漏掉会报错。</li>
+<li><b>负 R² 不是错误</b>，是模型比"直接用均值预测"还差的信号，是过拟合的重要证据。</li>
+<li><b><code>cross_val_score</code> 返回评分数组</b>，<code>cross_val_predict</code> 返回预测值数组，别混用。</li>
+<li><b>画图前先定义工具函数</b>（DistributionPlot / PollyPlot），否则后面调用会 NameError。</li>
+</ol>
+</div>
+
+<h2 id="flow">核心流程总结（两个 Lab 的完整套路）</h2>
+<pre><code># ===== 完整流程：导入 → 划分 → 建模 → 评估 → 调参 =====
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+%matplotlib inline
+
+from sklearn.model_selection import train_test_split, cross_val_score, GridSearchCV
+from sklearn.linear_model import LinearRegression, Ridge
+from sklearn.preprocessing import PolynomialFeatures
+
+# 1. 读取并准备数据（Lab01 用 _get_numeric_data 只保留数值列）
+df = pd.read_csv("module_5_auto.csv")
+df = df._get_numeric_data()
+
+y_data = df['price']
+x_data = df.drop('price', axis=1)
+
+# 2. 划分训练/测试集
+x_train, x_test, y_train, y_test = train_test_split(x_data, y_data, test_size=0.10, random_state=1)
+
+# 3. 单特征线性回归
+lre = LinearRegression()
+lre.fit(x_train[['horsepower']], y_train)
+print(lre.score(x_test[['horsepower']], y_test))
+
+# 4. 交叉验证
+Rcross = cross_val_score(lre, x_data[['horsepower']], y_data, cv=4)
+print("mean:", Rcross.mean(), "std:", Rcross.std())
+
+# 5. 多项式回归 + 过拟合观察
+pr = PolynomialFeatures(degree=2)
+x_train_pr = pr.fit_transform(x_train[['horsepower']])
+x_test_pr  = pr.fit_transform(x_test[['horsepower']])
+
+poly = LinearRegression()
+poly.fit(x_train_pr, y_train)
+print(poly.score(x_test_pr, y_test))
+
+# 6. 岭回归（alpha 扫描）
+Rsqu_test, Rsqu_train = [], []
+Alpha = np.arange(0.001, 1, 0.001)
+for alpha in Alpha:
+    RigeModel = Ridge(alpha=alpha)
+    RigeModel.fit(x_train_pr, y_train)
+    Rsqu_test.append(RigeModel.score(x_test_pr, y_test))
+    Rsqu_train.append(RigeModel.score(x_train_pr, y_train))
+
+plt.plot(Alpha, Rsqu_test, label='validation data')
+plt.plot(Alpha, Rsqu_train, 'r', label='training Data')
+plt.xlabel('alpha'); plt.ylabel('R^2'); plt.legend()
+
+# 7. 网格搜索最佳 alpha
+parameters1 = [{'alpha': [0.001, 0.1, 1, 10, 100, 1000, 10000, 100000]}]
+Grid1 = GridSearchCV(Ridge(), parameters1, cv=4)
+Grid1.fit(x_data[['horsepower', 'curb-weight', 'engine-size', 'highway-mpg']], y_data)
+
+BestRR = Grid1.best_estimator_
+print(BestRR.score(x_test[['horsepower', 'curb-weight', 'engine-size', 'highway-mpg']], y_test))</code></pre>
+
+<p style="text-align:center; color:#78909c; margin-top:50px;">— 复习资料完 —<br>CISC7204 Assgn01 Module 05 · Lab01 (Model Evaluation &amp; Refinement) &amp; Lab02 (Hands-on: Model Evaluation and Refinement)</p>
+
+</body>
+</html>

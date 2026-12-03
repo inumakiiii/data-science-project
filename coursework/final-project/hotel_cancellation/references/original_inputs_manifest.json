@@ -1,0 +1,30 @@
+[
+  {
+    "file": "project_proposal_original.pdf",
+    "original_filename": "cisc7204-Class_D-Team_04-Project_Proposal-FINAL(3).pdf",
+    "sha256": "62ce3f603c763fd1cd59912e2cff10961701792e7f5bec92a4d788239ef8b578",
+    "role": "controlling project design and data sources",
+    "handling": "read-only copy; original unchanged"
+  },
+  {
+    "file": "workplan_original.docx",
+    "original_filename": "cisc7204-Class_D-Team_04-WorkPlan02(2).docx",
+    "sha256": "d2033e377a68bf25453d7a2ac558d1822a613971fb3700361a976022adf3b301",
+    "role": "original collaboration and execution context",
+    "handling": "read-only copy; original unchanged"
+  },
+  {
+    "file": "presentation_original.pptx",
+    "original_filename": "cisc7204-Class_D-Team_04-PPT(1).pptx",
+    "sha256": "b2c7b3e4d733e5a0d6cb6b4493c5934b3dae2df4062eac42d3e41364b045ba89",
+    "role": "prior claims for comparison; not new results",
+    "handling": "read-only copy; original unchanged"
+  },
+  {
+    "file": "script_original.pdf",
+    "original_filename": "cisc7204-Class_D-Team_04-Presentation-Script(2).pdf",
+    "sha256": "1a7f9877c99dc17d85bd2d82618f25ca47f6d62eb85e12546c77520613df3a62",
+    "role": "prior reporting claims; not new results",
+    "handling": "read-only copy; original unchanged"
+  }
+]

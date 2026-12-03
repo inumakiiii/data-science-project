@@ -1,0 +1,33 @@
+field,meaning,unit,role,handling_or_limitation,shared_feature_mapping
+hotel,Property type of the booking,Resort Hotel / City Hotel,stratification only,Used to split the external report (City vs Resort); not a model feature.,
+is_canceled,Final booking outcome; 1 = canceled,0 / 1,target,"Includes No-Show (1,207 records); label semantics may differ from A.",
+lead_time,Days between booking date and arrival date,days,input,Snapshot taken close to arrival; not a booking-creation timestamp.,lead_time
+arrival_date_year,Arrival year,year (2015-2017),input,Not used in the 9-feature external model; kept for audit.,
+arrival_date_month,"Arrival month, English month name",month (January-December),input,Mapped to 1-12; coding differs from A (integer).,arrival_month
+arrival_date_week_number,ISO week number of arrival,week (1-53),audit,Not used in the shared model.,
+arrival_date_day_of_month,Day of month of arrival,day (1-31),audit,Not used in the shared model.,
+stays_in_weekend_nights,Number of weekend nights booked,nights,input,Zero allowed; retained without an audit flag in B.,no_of_weekend_nights
+stays_in_week_nights,Number of week nights booked,nights,input,Zero allowed; retained without an audit flag in B.,no_of_week_nights
+adults,Number of adults,persons,input,Zero is possible in the source data.,no_of_adults
+children,Number of children,persons,input,"4 missing values; the proposal maps children+babies to no_of_children, so B's child count is broader than A's.",no_of_children (with babies)
+babies,Number of babies,persons,input,Added to children for the shared feature; A has no separate babies field.,no_of_children (with children)
+meal,Meal plan booked,BB / FB / HB / SC / Undefined,excluded,Coding is not force-mapped to A's meal plan categories.,
+country,"Guest country of origin, ISO 3166-1 alpha-3",country code,excluded,488 missing; not available as an aligned feature in A.,
+market_segment,Market segment of the booking,Direct / Corporate / Online TA / Offline TA/TO / Complementary / Groups / Aviation / Undefined,excluded,Category names differ from A's market_segment_type; not force-mapped.,
+distribution_channel,Booking distribution channel,Direct / Corporate / TA/TO / GDS / Undefined,excluded,Not aligned with A.,
+is_repeated_guest,Guest has stayed before; 1 = yes,0 / 1,input,"Historical status, not an identifier.",repeated_guest
+previous_cancellations,Previous bookings canceled by this guest,count,input,Recorded historical count.,no_of_previous_cancellations
+previous_bookings_not_canceled,Previous bookings not canceled by this guest,count,input,Recorded historical count.,no_of_previous_bookings_not_canceled
+reserved_room_type,"Room type reserved, anonymised code letter",code (A-L),excluded,Codes are hotel-specific and not comparable to A's room_type_reserved numbering.,
+assigned_room_type,"Room type actually assigned, anonymised code",code (A-K),excluded,"Assignment-time information, not available at booking time.",
+booking_changes,Number of changes made to the booking,count,excluded,"Change-time information, not available at booking time.",
+deposit_type,Deposit policy of the booking,No Deposit / Non Refund / Refundable,excluded,Not present in A; policy-driven.,
+agent,Travel agency identifier,agency id (missing = direct),excluded,"16,340 missing; identity field, not a behaviour measure.",
+company,Company identifier,company id (missing = none/unknown),excluded,"112,593 missing; identity field.",
+days_in_waiting_list,Days the booking spent on the waiting list,days,excluded,Not present in A.,
+customer_type,Type of customer,Transient / Contract / Transient-Party / Group,excluded,Not aligned with A.,
+adr,Average daily rate,local currency units (unverified),excluded,"1,960 non-positive values, minimum -6.38; currency unconfirmed, so not comparable to A's avg_price_per_room.",
+required_car_parking_spaces,Number of parking spaces requested,count,excluded,Availability timing uncertain; A counterpart is binary.,
+total_of_special_requests,Total number of special requests,count,input,Shared feature; distribution matches A's no_of_special_requests.,no_of_special_requests
+reservation_status,Last reservation status,Check-Out / Canceled / No-Show,audit,Derived from the label; excluded from features to avoid leakage.,
+reservation_status_date,Date of the last status change,date (YYYY-MM-DD),audit,Leaks the outcome timing; excluded from features.,

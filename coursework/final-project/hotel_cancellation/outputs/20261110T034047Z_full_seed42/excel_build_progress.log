@@ -1,0 +1,68 @@
+2026-11-10T04:23:35.914Z Preparing full-precision inputs
+2026-11-10T04:23:36.573Z Writing table Pred_main 7254
+2026-11-10T04:23:38.019Z Table ready Pred_main
+2026-11-10T04:23:38.019Z Writing table Pred_external 126645
+2026-11-10T04:25:12.820Z Table ready Pred_external
+2026-11-10T04:25:12.821Z Writing table OOF 29021
+2026-11-10T04:25:20.319Z Table ready OOF
+2026-11-10T04:25:20.319Z Writing table EDA_inputs 29021
+2026-11-10T04:25:28.571Z Table ready EDA_inputs
+2026-11-10T04:25:28.571Z Writing table Bootstrap 4000
+2026-11-10T04:25:28.991Z Table ready Bootstrap
+2026-11-10T04:25:28.993Z Writing table Score_groups 60649
+2026-11-10T04:26:00.681Z Table ready Score_groups
+2026-11-10T04:26:00.682Z Writing table Score_totals 6
+2026-11-10T04:26:00.684Z Table ready Score_totals
+2026-11-10T04:26:03.432Z Score formula column F
+2026-11-10T04:26:05.630Z Score formula column G
+2026-11-10T04:26:07.188Z Score formula column H
+2026-11-10T04:26:09.022Z Score formula column I
+2026-11-10T04:26:09.022Z Score groups and exact tie-aware ROC/AP formulas populated 60649
+2026-11-10T04:26:09.023Z Writing table Metrics 10
+2026-11-10T04:26:09.030Z Table ready Metrics
+2026-11-10T04:27:24.921Z Writing table Thresholds 297
+2026-11-10T04:27:24.988Z Table ready Thresholds
+2026-11-10T04:41:02.793Z Preparing full-precision inputs
+2026-11-10T04:41:03.466Z Writing table Pred_main 7254
+2026-11-10T04:41:04.875Z Table ready Pred_main
+2026-11-10T04:41:04.875Z Writing table Pred_external 126645
+2026-11-10T04:42:59.827Z Table ready Pred_external
+2026-11-10T04:42:59.828Z Writing table OOF 29021
+2026-11-10T04:43:08.613Z Table ready OOF
+2026-11-10T04:43:08.614Z Writing table EDA_inputs 29021
+2026-11-10T04:43:18.409Z Table ready EDA_inputs
+2026-11-10T04:43:18.410Z Writing table Bootstrap 4000
+2026-11-10T04:43:18.884Z Table ready Bootstrap
+2026-11-10T04:43:18.886Z Writing table Score_groups 60649
+2026-11-10T04:43:53.684Z Table ready Score_groups
+2026-11-10T04:43:53.684Z Writing table Score_totals 6
+2026-11-10T04:43:53.687Z Table ready Score_totals
+2026-11-10T04:43:56.139Z Score formula column F
+2026-11-10T04:43:58.325Z Score formula column G
+2026-11-10T04:44:00.204Z Score formula column H
+2026-11-10T04:44:02.489Z Score formula column I
+2026-11-10T04:44:02.490Z Score groups and exact tie-aware ROC/AP formulas populated 60649
+2026-11-10T04:44:02.490Z Writing table Metrics 10
+2026-11-10T04:44:02.507Z Table ready Metrics
+2026-11-10T04:44:13.668Z Writing table Thresholds 297
+2026-11-10T04:44:13.747Z Table ready Thresholds
+2026-11-10T04:44:25.234Z Threshold rows populated 50
+2026-11-10T04:44:34.862Z Threshold rows populated 100
+2026-11-10T04:44:44.946Z Threshold rows populated 150
+2026-11-10T04:44:53.475Z Threshold rows populated 200
+2026-11-10T04:45:02.372Z Threshold rows populated 250
+2026-11-10T04:45:11.002Z Metric and threshold formulas populated
+2026-11-10T04:45:11.003Z Writing table EDA 27
+2026-11-10T04:45:11.008Z Table ready EDA
+2026-11-10T04:46:08.114Z Writing table Intervals 8
+2026-11-10T04:46:08.119Z Table ready Intervals
+2026-11-10T04:46:08.153Z Writing table Sensitivity 6
+2026-11-10T04:46:08.157Z Table ready Sensitivity
+2026-11-10T04:46:08.159Z Writing table CV 15
+2026-11-10T04:46:08.161Z Table ready CV
+2026-11-10T04:46:08.162Z Writing table Run_sources 19
+2026-11-10T04:46:08.164Z Table ready Run_sources
+2026-11-10T04:46:08.185Z Recalculating workbook
+2026-11-10T04:46:08.185Z Workbook recalculated
+2026-11-10T04:47:49.606Z Evaluation workbook saved
+2026-11-10T04:49:30.112Z All worksheet previews saved

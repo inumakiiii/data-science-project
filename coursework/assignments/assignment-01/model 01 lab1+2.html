@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>CISC7204 Assignment 01 - Pandas 数据导入与基本探索 复习资料</title>
+<style>
+  body { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; max-width: 900px; margin: 0 auto; padding: 30px; color: #2c3e50; line-height: 1.7; }
+  h1 { color: #0d47a1; border-bottom: 3px solid #0d47a1; padding-bottom: 8px; }
+  h2 { color: #1565c0; border-left: 5px solid #1565c0; padding-left: 10px; margin-top: 40px; }
+  h3 { color: #1e88e5; }
+  .func { background: #f5f9ff; border: 1px solid #bbdefb; border-radius: 8px; padding: 15px 20px; margin: 20px 0; }
+  .func h3 { margin-top: 0; color: #0d47a1; font-family: Consolas, monospace; }
+  code { background: #eceff1; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; color: #c62828; font-size: 0.95em; }
+  pre { background: #263238; color: #eceff1; padding: 15px; border-radius: 8px; overflow-x: auto; font-family: Consolas, monospace; font-size: 0.9em; line-height: 1.5; }
+  pre code { background: none; color: #a5d6a7; padding: 0; }
+  .note { background: #fff8e1; border-left: 5px solid #ffc107; padding: 10px 15px; border-radius: 0 8px 8px 0; margin: 15px 0; }
+  .tip { background: #e8f5e9; border-left: 5px solid #43a047; padding: 10px 15px; border-radius: 0 8px 8px 0; margin: 15px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+  th, td { border: 1px solid #90a4ae; padding: 8px 12px; text-align: left; }
+  th { background: #1565c0; color: white; }
+  tr:nth-child(even) { background: #f5f9ff; }
+  .toc { background: #f0f7ff; border: 1px solid #90caf9; border-radius: 8px; padding: 15px 25px; }
+  .toc a { color: #1565c0; text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .out { background: #f3e5f5; border: 1px solid #ce93d8; border-radius: 8px; padding: 10px 15px; font-family: Consolas, monospace; font-size: 0.85em; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+
+<h1>CISC7204 Assignment 01 复习资料<br><small>Pandas 数据导入与基本探索（Lab01 汽车数据 + Lab02 笔记本价格数据）</small></h1>
+
+<div class="toc">
+<b>📋 目录</b>
+<ol>
+  <li><a href="#env">环境准备与导入库</a></li>
+  <li><a href="#read">读取数据：pd.read_csv()</a></li>
+  <li><a href="#headtail">查看数据：df.head() / df.tail()</a></li>
+  <li><a href="#headers">添加列名：df.columns</a></li>
+  <li><a href="#replace">替换缺失值标记：df.replace()</a></li>
+  <li><a href="#dropna">删除缺失值行：df.dropna()</a></li>
+  <li><a href="#save">保存数据：df.to_csv()</a></li>
+  <li><a href="#dtypes">查看数据类型：df.dtypes</a></li>
+  <li><a href="#describe">统计描述：df.describe()</a></li>
+  <li><a href="#info">数据摘要：df.info()</a></li>
+  <li><a href="#faq">常见问题与易错点</a></li>
+</ol>
+</div>
+
+<h2 id="env">1. 环境准备与导入库</h2>
+<p>在使用 pandas 前，必须先导入 <code>pandas</code> 和 <code>numpy</code> 库。<code>numpy</code> 提供 <code>np.nan</code>（缺失值）用于数据清洗。</p>
+<pre><code>import pandas as pd
+import numpy as np</code></pre>
+<div class="tip">💡 <b>记忆点</b>：<code>pd</code> 是 pandas 的标准别名，<code>np</code> 是 numpy 的标准别名。考试写代码时必须先 import 才能使用。</div>
+
+<h2 id="read">2. 读取数据：pd.read_csv()</h2>
+<div class="func">
+<h3>pd.read_csv(filepath, header=None)</h3>
+<p><b>作用</b>：将 CSV 文件读取为 pandas DataFrame。</p>
+<p><b>参数说明</b>：</p>
+<ul>
+  <li><code>filepath</code>：文件路径（本地文件名或 URL）</li>
+  <li><code>header=None</code>：CSV 文件本身<b>没有表头行</b>，让 pandas 用整数 0,1,2,... 作为列名，之后再手动添加表头。<b>若不加此参数，pandas 会把第一行当作表头。</b></li>
+</ul>
+<p><b>例子（取自 Lab01 汽车数据）</b>：</p>
+<pre><code>filepath = "auto.csv"
+df = pd.read_csv(filepath, header=None)</code></pre>
+<p><b>例子（取自 Lab02 笔记本价格数据）</b>：</p>
+<pre><code>filepath = "laptop_pricing_dataset_base.csv"
+df = pd.read_csv(filepath, header=None)</code></pre>
+<div class="note">⚠️ <b>考试注意</b>：原始数据文件（auto.csv / laptops csv）第一行就是数据，<b>没有列名</b>，所以必须加 <code>header=None</code>，否则第一行数据会被误当作列名而丢失。</div>
+</div>
+
+<h2 id="headtail">3. 查看数据头部和尾部</h2>
+<div class="func">
+<h3>df.head(n) / df.tail(n)</h3>
+<p><b>作用</b>：<code>head(n)</code> 查看前 n 行（默认前 5 行）；<code>tail(n)</code> 查看后 n 行。常用于快速确认数据是否正确加载。</p>
+<p><b>例子（取自 Lab01 Question #1：查看底部 10 行）</b>：</p>
+<pre><code>df.tail(10)</code></pre>
+<p><b>例子（取自 Lab02 Task #1 / Task #2）</b>：</p>
+<pre><code>print(df.head())      # 前 5 行，确认加载成功
+print(df.head(10))    # 添加表头后查看前 10 行</code></pre>
+<div class="tip">💡 <b>记忆点</b>：head = 头（前），tail = 尾（后）。不传参数时默认显示 5 行。</div>
+</div>
+
+<h2 id="headers">4. 添加列名（表头）</h2>
+<div class="func">
+<h3>df.columns = headers</h3>
+<p><b>作用</b>：当数据读取时没有表头（用了 <code>header=None</code>），需要手动创建列名列表，然后整体赋值给 <code>df.columns</code> 替换表头。</p>
+<p><b>例子（取自 Lab01 汽车数据 26 列）</b>：</p>
+<pre><code>headers = ["symboling","normalized-losses","make","fuel-type","aspiration",
+           "num-of-doors","body-style","drive-wheels","engine-location",
+           "wheel-base","length","width","height","curb-weight","engine-type",
+           "num-of-cylinders","engine-size","fuel-system","bore","stroke",
+           "compression-ratio","horsepower","peak-rpm","city-mpg",
+           "highway-mpg","price"]
+df.columns = headers
+df.columns   # 查看新的列名（Index 对象）</code></pre>
+<p><b>例子（取自 Lab02 Task #2 笔记本数据 12 列）</b>：</p>
+<pre><code>headers = ["Manufacturer", "Category", "Screen", "GPU", "OS", "CPU_core",
+           "Screen_Size_inch", "CPU_frequency", "RAM_GB",
+           "Storage_GB_SSD", "Weight_kg", "Price"]
+df.columns = headers
+print(df.head(10))</code></pre>
+<div class="note">⚠️ <b>考试注意</b>：<code>headers</code> 列表中的<b>列名数量必须与数据的列数完全一致</b>（汽车数据 26 列、笔记本数据 12 列），列名顺序必须与数据中列的顺序一致。</div>
+</div>
+
+<h2 id="replace">5. 替换缺失值标记：df.replace()</h2>
+<div class="func">
+<h3>df.replace('?', np.nan) / df.replace('?', np.nan, inplace=True)</h3>
+<p><b>作用</b>：这个数据集用 <code>?</code> 表示缺失值，但 pandas 无法识别字符串 <code>?</code>，需要把它替换成标准的缺失值 <code>np.nan</code>（NaN），这样后续的 <code>dropna()</code> 等函数才能识别并处理。</p>
+<p><b>参数说明</b>：</p>
+<ul>
+  <li>第一个参数：要替换的旧值 <code>'?'</code></li>
+  <li>第二个参数：替换成的新值 <code>np.nan</code>（来自 numpy）</li>
+  <li><code>inplace=True</code>：直接修改原 DataFrame，<b>不返回新对象</b></li>
+</ul>
+<p><b>例子（取自 Lab01）</b>：</p>
+<pre><code>df1 = df.replace('?', np.nan)   # 返回替换后的新 DataFrame，赋给 df1</code></pre>
+<p><b>例子（取自 Lab02 Task #3）</b>：</p>
+<pre><code>df.replace('?', np.nan, inplace=True)   # 直接修改 df 本身</code></pre>
+<div class="tip">💡 <b>两种写法的区别</b>：<code>df = df.replace(...)</code> 是把<b>新</b> DataFrame 赋给 df；<code>df.replace(..., inplace=True)</code> 是<b>原地</b>修改 df，不需要赋值。考试两种都要会写、会辨认。</div>
+</div>
+
+<h2 id="dropna">6. 删除含缺失值的行：df.dropna()</h2>
+<div class="func">
+<h3>df.dropna(subset=["price"], axis=0)</h3>
+<p><b>作用</b>：删除指定列中包含缺失值（NaN）的<b>整行</b>数据。</p>
+<p><b>参数说明</b>：</p>
+<ul>
+  <li><code>subset=["price"]</code>：只检查 <code>price</code> 这一列</li>
+  <li><code>axis=0</code>：沿行方向操作 —— 只要 price 是 NaN，<b>整行</b>被删除（axis=1 表示沿列方向删除）</li>
+</ul>
+<p><b>例子（取自 Lab01）</b>：</p>
+<pre><code>df = df1.dropna(subset=["price"], axis=0)
+df.head(20)   # 原来的 205 行删除 4 行价格缺失的后剩 201 行</code></pre>
+<div class="note">⚠️ <b>考试注意</b>：<code>dropna()</code> 只能识别 <code>np.nan</code> 形式的缺失值，所以<b>必须先执行 replace('?', np.nan)</b>，否则无法删除。</div>
+</div>
+
+<h2 id="save">7. 保存数据：df.to_csv()</h2>
+<div class="func">
+<h3>df.to_csv("文件名", index=False)</h3>
+<p><b>作用</b>：把 DataFrame 保存为 CSV 文件。</p>
+<p><b>参数说明</b>：<code>index=False</code> 表示不写入行索引（否则 CSV 中会多出一列无意义的 0,1,2,...）。</p>
+<p><b>例子（取自 Lab01）</b>：</p>
+<pre><code>df.to_csv("automobile.csv", index=False)</code></pre>
+</div>
+
+<p><b>其他数据格式的读写函数对照表（取自 Lab01）</b>：</p>
+<table>
+<tr><th>数据格式</th><th>读取</th><th>保存</th></tr>
+<tr><td>csv</td><td><code>pd.read_csv()</code></td><td><code>df.to_csv()</code></td></tr>
+<tr><td>json</td><td><code>pd.read_json()</code></td><td><code>df.to_json()</code></td></tr>
+<tr><td>excel</td><td><code>pd.read_excel()</code></td><td><code>df.to_excel()</code></td></tr>
+<tr><td>hdf</td><td><code>pd.read_hdf()</code></td><td><code>df.to_hdf()</code></td></tr>
+<tr><td>sql</td><td><code>pd.read_sql()</code></td><td><code>df.to_sql()</code></td></tr>
+</table>
+
+<h2 id="dtypes">8. 查看各列数据类型：df.dtypes</h2>
+<div class="func">
+<h3>df.dtypes</h3>
+<p><b>作用</b>：返回每一列的数据类型（Series）。Pandas 中常见类型：<b>object</b>（字符串/文本）、<b>int64</b>（整数）、<b>float64</b>（浮点数）、<b>bool</b>、<b>datetime64</b>（时间）。</p>
+<p><b>例子（取自 Lab01）</b>：</p>
+<pre><code>df.dtypes</code></pre>
+<p class="out">symboling           int64
+make               object
+wheel-base        float64
+price              object      ← 注意！price 因含 "?" 仍是 object 类型
+dtype: object</p>
+<p><b>例子（取自 Lab02 Task #4）</b>：</p>
+<pre><code>print(df.dtypes)</code></pre>
+<p class="out">Manufacturer         object
+Category              int64
+Screen_Size_inch     object      ← 本应是数值，却是 object（需要后续转换）
+CPU_frequency       float64
+Price                 int64
+dtype: object</p>
+<div class="tip">💡 <b>考试重点</b>：看出数据类型"不对"（如 <code>price</code>、<code>Screen_Size_inch</code> 是 object 而非数值），是数据清洗的第一步——用 <code>df.dtypes</code> 检查类型，再用 <code>df.astype()</code> 转换（本模块未深入，后续模块学习）。</div>
+</div>
+
+<h2 id="describe">9. 统计描述：df.describe()</h2>
+<div class="func">
+<h3>df.describe() / df.describe(include="all")</h3>
+<p><b>作用</b>：返回各列的统计摘要，<b>自动跳过 NaN</b>。</p>
+<ul>
+  <li><code>df.describe()</code>：默认<b>只对数值型列</b>（int、float）输出统计量：count、mean、std、min、25%、50%（中位数）、75%、max</li>
+  <li><code>df.describe(include="all")</code>：<b>所有列</b>都输出；object 类型列额外显示 unique（唯一值个数）、top（出现最多的值）、freq（top 出现的次数）；object 列的 mean/std 等统计量显示为 NaN</li>
+</ul>
+<p><b>例子（取自 Lab01）</b>：</p>
+<pre><code>df.describe()                    # 只显示数值列
+df.describe(include = "all")     # 显示全部 26 列，包括 object 类型</code></pre>
+<p><b>只对指定列做 describe（Lab01 Question #3）</b>：</p>
+<pre><code>df[['length', 'compression-ratio']].describe()</code></pre>
+<p><b>例子（取自 Lab02 Task #5）</b>：</p>
+<pre><code>print(df.describe(include='all'))</code></pre>
+<p class="out">       Manufacturer    Category   Screen  ...
+count           238  238.000000      238
+unique           11         NaN        2
+top            Dell         NaN  Full HD
+freq             71         NaN      161
+mean            NaN    3.205882      NaN  ...</p>
+<div class="tip">💡 <b>解读示例</b>：汽车数据 describe 显示 symboling 的 count=201、mean=0.84、std=1.25、min=-2、max=3；笔记本数据中 Manufacturer 列 unique=11（共 11 个品牌）、top=Dell（最多的品牌）、freq=71（Dell 出现 71 次）。</div>
+</div>
+
+<h2 id="info">10. 数据摘要信息：df.info()</h2>
+<div class="func">
+<h3>df.info()</h3>
+<p><b>作用</b>：打印 DataFrame 的简明摘要：总行数、总列数、<b>每列的非空值数量（Non-Null Count）</b>、每列的 Dtype、内存占用。是检查缺失值分布的最佳工具。</p>
+<p><b>例子（取自 Lab01）</b>：</p>
+<pre><code>df.info()</code></pre>
+<p class="out">&lt;class 'pandas.core.frame.DataFrame'&gt;
+Index: 201 entries, 0 to 204
+Data columns (total 26 columns):
+ #   Column             Non-Null Count  Dtype
+ 1   normalized-losses  164 non-null    object   ← 201-164=37 个缺失值
+ 18  bore               197 non-null    object
+dtypes: float64(5), int64(5), object(16)</p>
+<p><b>例子（取自 Lab02 Task #6）</b>：</p>
+<pre><code>print(df.info())</code></pre>
+<p class="out">RangeIndex: 238 entries, 0 to 237
+Data columns (total 12 columns):
+ 6   Screen_Size_inch  234 non-null    object   ← 238-234=4 个缺失
+ 10  Weight_kg         233 non-null    object   ← 238-233=5 个缺失</p>
+<div class="tip">💡 <b>describe vs info 区别</b>：describe 看<b>统计数值</b>（均值、分位数...）；info 看<b>结构信息</b>（行列数、每列缺失多少个值、数据类型、内存）。</div>
+</div>
+
+<h2 id="faq">11. 常见问题与易错点（考前必看）</h2>
+<div class="note">
+<ol>
+<li><b>读取无表头 CSV 必须加 <code>header=None</code></b>，否则第一行数据被当作列名丢失。</li>
+<li><b>列名列表长度必须与列数一致</b>：汽车数据 26 个列名；笔记本数据 12 个列名（"Manufacturer" ~ "Price"）。</li>
+<li><b>清洗顺序不能反</b>：先 <code>replace('?', np.nan)</code> → 再 <code>dropna(subset=["price"], axis=0)</code>。直接用 dropna 删不掉 "?" 标记的缺失行。</li>
+<li><code>replace(..., inplace=True)</code> 直接改原 df；不带 inplace 必须写 <code>df = df.replace(...)</code> 接收返回值。</li>
+<li><code>axis=0</code> 操作的是<b>行</b>（dropna 时删整行）；<code>axis=1</code> 操作的是<b>列</b>。</li>
+<li><code>describe()</code> 默认跳过 NaN，只统计数值列；想包含文本列用 <code>include="all"</code>。</li>
+<li>object 类型的列通常是字符串（含因缺失值标记导致"本该是数值"的列，如 price、Screen_Size_inch）。</li>
+<li><code>df.info()</code> 中 Non-Null Count < 总行数 ⇨ 该列存在缺失值（如 normalized-losses: 201 行中只有 164 个非空）。</li>
+<li>导出 CSV 记得加 <code>index=False</code>，避免多余索引列。</li>
+<li>检查列名：<code>print(df.columns)</code>（Lab01 Question #2）。</li>
+</ol>
+</div>
+
+<h2>核心流程总结（两个 Lab 的完整代码套路）</h2>
+<pre><code># ===== 完整流程：导入 → 读取 → 加表头 → 清洗 → 探索 =====
+import pandas as pd
+import numpy as np
+
+# 1. 读取
+df = pd.read_csv("auto.csv", header=None)
+
+# 2. 添加表头
+headers = [ ... ]          # 与列数一致的列名列表
+df.columns = headers
+
+# 3. "?" 替换为 NaN
+df = df.replace('?', np.nan)
+
+# 4. 删除 price 缺失的行
+df = df.dropna(subset=["price"], axis=0)
+
+# 5. 探索数据
+df.head(5)                 # / df.tail(10)
+df.dtypes                  # 数据类型
+df.describe()              # 数值列统计
+df.describe(include="all") # 全部列统计
+df[['length','compression-ratio']].describe()  # 指定列
+df.info()                  # 结构 + 缺失值数量
+
+# 6. 保存
+df.to_csv("automobile.csv", index=False)</code></pre>
+
+<p style="text-align:center; color:#78909c; margin-top:50px;">— 复习资料完 —<br>CISC7204 Assgn01 Module 01 · Lab01 (Automobile) &amp; Lab02 (Laptops Pricing)</p>
+
+</body>
+</html>

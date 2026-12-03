@@ -1,0 +1,6 @@
+{
+  "forest_300_one_fold_seconds": 3.0705492090055486,
+  "full_RF_cv_fits": 250,
+  "workers": 4,
+  "estimate_note": "mixed tree counts and parallel overhead change total runtime"
+}

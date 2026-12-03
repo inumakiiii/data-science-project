@@ -1,0 +1,22 @@
+[
+  {
+    "dataset": "A",
+    "path": "hotel_cancellation/data/raw/A.csv",
+    "source_page": "https://www.kaggle.com/datasets/ahsan81/hotel-reservations-classification-dataset",
+    "download_url": "https://raw.githubusercontent.com/SUKHMAN-SINGH-1612/Data-Science-Projects/main/Hotel%20Reservations%20Cancellation%20Prediction/Hotel%20Reservations.csv",
+    "sha256": "d25e1d4680b2b91bcf5fd0a6b690f26c3bdfd52eb4e434e69018cb7bd60f6782",
+    "bytes": 3240604,
+    "recorded_at": "2026-11-10T03:32:56.295684+00:00",
+    "role": "development and holdout"
+  },
+  {
+    "dataset": "B",
+    "path": "hotel_cancellation/data/raw/B.csv",
+    "source_page": "https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand",
+    "download_url": "https://api.kaggle.com/v1/datasets/download/jessemostipak/hotel-booking-demand",
+    "sha256": "7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06",
+    "bytes": 16855599,
+    "recorded_at": "2026-11-10T03:32:56.302212+00:00",
+    "role": "external evaluation only"
+  }
+]

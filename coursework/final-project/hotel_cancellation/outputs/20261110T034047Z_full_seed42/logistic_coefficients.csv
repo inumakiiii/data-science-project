@@ -1,0 +1,57 @@
+feature,coefficient,odds_ratio,note
+num__no_of_adults,0.032961961174411185,1.0335112249403458,L2 penalized; standardized numeric features; redundant derived features retained
+num__no_of_children,0.004769297178991116,1.0047806883789214,L2 penalized; standardized numeric features; redundant derived features retained
+num__no_of_weekend_nights,0.11361431631660748,1.1203199524227483,L2 penalized; standardized numeric features; redundant derived features retained
+num__no_of_week_nights,0.006546069597386795,1.0065675419385505,L2 penalized; standardized numeric features; redundant derived features retained
+num__required_car_parking_space,-0.24779820613121573,0.7805174310195285,L2 penalized; standardized numeric features; redundant derived features retained
+num__lead_time,1.2764878467236125,3.584029932298559,L2 penalized; standardized numeric features; redundant derived features retained
+num__arrival_year,0.18225643776874445,1.1999218597139851,L2 penalized; standardized numeric features; redundant derived features retained
+num__repeated_guest,-0.3109339486282262,0.7327622742243226,L2 penalized; standardized numeric features; redundant derived features retained
+num__no_of_previous_cancellations,0.07766641619952022,1.0807620738107968,L2 penalized; standardized numeric features; redundant derived features retained
+num__no_of_previous_bookings_not_canceled,-0.09056844913173073,0.9134118095158335,L2 penalized; standardized numeric features; redundant derived features retained
+num__avg_price_per_room,0.4859043489352119,1.6256444941476589,L2 penalized; standardized numeric features; redundant derived features retained
+num__no_of_special_requests,-1.1065875453131124,0.3306854871128594,L2 penalized; standardized numeric features; redundant derived features retained
+num__total_nights,0.060593951532099406,1.0624674133226175,L2 penalized; standardized numeric features; redundant derived features retained
+num__total_guests,0.0291413794665936,1.0295701442638294,L2 penalized; standardized numeric features; redundant derived features retained
+num__price_per_guest,0.04298012788389034,1.0439171498016795,L2 penalized; standardized numeric features; redundant derived features retained
+num__is_family,0.05764071868518409,1.059334328300737,L2 penalized; standardized numeric features; redundant derived features retained
+cat__type_of_meal_plan_Meal Plan 1,-0.16447052625189804,0.8483427604166893,L2 penalized; standardized numeric features; redundant derived features retained
+cat__type_of_meal_plan_Meal Plan 2,0.06297984383409856,1.0650053725899877,L2 penalized; standardized numeric features; redundant derived features retained
+cat__type_of_meal_plan_Meal Plan 3,0.009046679647780912,1.0090877245340504,L2 penalized; standardized numeric features; redundant derived features retained
+cat__type_of_meal_plan_Not Selected,0.08870481835296579,1.092758046594433,L2 penalized; standardized numeric features; redundant derived features retained
+cat__room_type_reserved_Room_Type 1,0.2457309609854397,1.2785555459412494,L2 penalized; standardized numeric features; redundant derived features retained
+cat__room_type_reserved_Room_Type 2,-0.010175135022808143,0.9898764565316078,L2 penalized; standardized numeric features; redundant derived features retained
+cat__room_type_reserved_Room_Type 3,0.00012617720233118113,1.0001261851630092,L2 penalized; standardized numeric features; redundant derived features retained
+cat__room_type_reserved_Room_Type 4,0.14067850872676163,1.15105453450594,L2 penalized; standardized numeric features; redundant derived features retained
+cat__room_type_reserved_Room_Type 5,-0.11223037269736921,0.8938383178355382,L2 penalized; standardized numeric features; redundant derived features retained
+cat__room_type_reserved_Room_Type 6,-0.16902254156537821,0.8444898670479314,L2 penalized; standardized numeric features; redundant derived features retained
+cat__room_type_reserved_Room_Type 7,-0.09884678204602455,0.9058814947001338,L2 penalized; standardized numeric features; redundant derived features retained
+cat__market_segment_type_Aviation,0.11567144470024894,1.1226269664941368,L2 penalized; standardized numeric features; redundant derived features retained
+cat__market_segment_type_Complementary,-0.08180872494731775,0.9214481918927526,L2 penalized; standardized numeric features; redundant derived features retained
+cat__market_segment_type_Corporate,0.016126425528481474,1.0162571581330975,L2 penalized; standardized numeric features; redundant derived features retained
+cat__market_segment_type_Offline,-0.8286867475904054,0.43662230527440576,L2 penalized; standardized numeric features; redundant derived features retained
+cat__market_segment_type_Online,0.7749584178919539,2.1705018712636144,L2 penalized; standardized numeric features; redundant derived features retained
+cat__arrival_month_1,-0.518646887432287,0.5953255456988648,L2 penalized; standardized numeric features; redundant derived features retained
+cat__arrival_month_10,0.07212657361547985,1.0747913756849319,L2 penalized; standardized numeric features; redundant derived features retained
+cat__arrival_month_11,0.21741567104324974,1.2428606159492552,L2 penalized; standardized numeric features; redundant derived features retained
+cat__arrival_month_12,-0.622424339708609,0.5366418571203568,L2 penalized; standardized numeric features; redundant derived features retained
+cat__arrival_month_2,0.7848490887453737,2.192076106815047,L2 penalized; standardized numeric features; redundant derived features retained
+cat__arrival_month_3,0.26752404753763637,1.3067250529781538,L2 penalized; standardized numeric features; redundant derived features retained
+cat__arrival_month_4,0.12388264680647214,1.1318830331162166,L2 penalized; standardized numeric features; redundant derived features retained
+cat__arrival_month_5,-0.25570718738332543,0.7743686805182151,L2 penalized; standardized numeric features; redundant derived features retained
+cat__arrival_month_6,0.039476150055690974,1.040265688310361,L2 penalized; standardized numeric features; redundant derived features retained
+cat__arrival_month_7,0.044919249214129355,1.0459433957473063,L2 penalized; standardized numeric features; redundant derived features retained
+cat__arrival_month_8,-0.0014628696994309224,0.9985381997728847,L2 penalized; standardized numeric features; redundant derived features retained
+cat__arrival_month_9,-0.1556913272114268,0.8558233189746589,L2 penalized; standardized numeric features; redundant derived features retained
+cat__arrival_weekday_1,-0.05270876172532885,0.9486562572654406,L2 penalized; standardized numeric features; redundant derived features retained
+cat__arrival_weekday_2,-0.017848354046048436,0.9823099843986884,L2 penalized; standardized numeric features; redundant derived features retained
+cat__arrival_weekday_3,0.022051993363038126,1.0222969357443825,L2 penalized; standardized numeric features; redundant derived features retained
+cat__arrival_weekday_4,0.0887434712506019,1.0928002856756753,L2 penalized; standardized numeric features; redundant derived features retained
+cat__arrival_weekday_5,0.042462597409851914,1.043377030640404,L2 penalized; standardized numeric features; redundant derived features retained
+cat__arrival_weekday_6,-0.08404034527259624,0.9193941621387519,L2 penalized; standardized numeric features; redundant derived features retained
+cat__arrival_weekday_7,0.018846634343653017,1.0190253531404165,L2 penalized; standardized numeric features; redundant derived features retained
+cat__arrival_weekday_Unknown,-0.021246419740216675,0.9789776954145573,L2 penalized; standardized numeric features; redundant derived features retained
+cat__season_Dec-Feb,-0.35622213839552186,0.700317035652581,L2 penalized; standardized numeric features; redundant derived features retained
+cat__season_Jun-Aug,0.08293252957039098,1.0864685015786812,L2 penalized; standardized numeric features; redundant derived features retained
+cat__season_Mar-May,0.13569950696078287,1.1453376758807832,L2 penalized; standardized numeric features; redundant derived features retained
+cat__season_Sep-Nov,0.13385091744729977,1.1432223724300237,L2 penalized; standardized numeric features; redundant derived features retained

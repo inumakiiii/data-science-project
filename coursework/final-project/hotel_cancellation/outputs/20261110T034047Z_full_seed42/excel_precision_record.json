@@ -1,0 +1,13 @@
+{
+  "at_utc": "2026-11-10T04:41:03.343949+00:00",
+  "method": "Python JSON repr with round-trip CSV parsing; no decimal rounding of prediction scores or bootstrap samples",
+  "score_groups": 60649,
+  "model_probability_source": "Saved per-row prediction CSV files",
+  "input_sha256": {
+    "main_holdout_predictions.csv": "90dcdab7a5935f5ae41f03d83106172bdd6f6d1119f5e333657beaf01354514f",
+    "reduced_A_holdout_predictions.csv": "de2cdbef8941d99338749f6f38f8db9ced6187114f61f26b4a2d169e7966f591",
+    "external_B_predictions.csv": "40e79f86120b76c91294c83e982aae9d02710b42a66c589cb0504a307736b6a2",
+    "main_oof_predictions.csv": "e52350a1ae2e257c00a37e281580a859f1a5e682f5f8dfbaf9192ebd5aa54714",
+    "bootstrap_samples.csv": "02573c473709e851529d59f83877ebc0424b7b5c9974086b3745a2b1aea448be"
+  }
+}
